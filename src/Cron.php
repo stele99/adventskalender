@@ -71,6 +71,7 @@ final class Cron
                         continue;
                     }
                     $mine = array_filter($doors, fn($d) => (int) $d['day'] === $today && $d['kind'] === 'regular' && $d['author_role'] !== $role && $d['status'] !== 'empty');
+                    $own = array_filter($doors, fn($d) => (int) $d['day'] === $today && $d['kind'] === 'regular' && $d['author_role'] === $role && $d['status'] !== 'empty');
                     $special = array_filter($doors, fn($d) => (int) $d['day'] === $today && $d['kind'] !== 'regular');
                     if (!$mine && !$special && !array_filter($doors, fn($d) => (int) $d['day'] === $today)) {
                         continue;
@@ -80,7 +81,7 @@ final class Cron
                     }
                     [$title, $body] = match (true) {
                         $today === 24 => ['Heute ist das Finale!', 'Lösungswort, Gesamtwertung und Rückblick warten. Am besten zusammen öffnen.'],
-                        default => ['Türchen ' . $today . ' ist offen', self::openText($mine, $special, $cal)],
+                        default => ['Türchen ' . $today . ' ist offen', self::openText($mine, $special, $cal, $own, self::otherName($members, $role))],
                     };
                     Push::queue((int) $m['id'], $title, $body, '/#/c/' . $cal['id'], 'open');
                     $n++;
@@ -164,7 +165,13 @@ final class Cron
         return ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][(int) $d->format('w')] . ', ' . $d->format('j') . '.12.';
     }
 
-    private static function openText(array $mine, array $special, array $cal): string
+    private static function otherName(array $members, string $role): string
+    {
+        $o = $members[$role === 'owner' ? 'partner' : 'owner'] ?? null;
+        return $o ? explode(' ', (string) $o['name'])[0] : 'dein Gegenüber';
+    }
+
+    private static function openText(array $mine, array $special, array $cal, array $own = [], string $other = ''): string
     {
         foreach ($special as $d) {
             if ($d['kind'] === 'appreciation' && Appreciations::complete($cal)) {
@@ -181,7 +188,17 @@ final class Cron
                 return 'Ein Live-Türchen – am besten zusammen beim Frühstück öffnen.' . $bonus;
             }
         }
-        return 'Für heute wartet etwas auf dich.' . $bonus;
+        if (array_filter($mine, fn($d) => (int) $d['bonus'] === 0)) {
+            return 'Für heute wartet etwas auf dich.' . $bonus;
+        }
+        // nur das eigene Türchen fürs Gegenüber (abwechselnde Verteilung)
+        foreach ($own as $d) {
+            $t = Types\Registry::find((string) $d['type']);
+            if ($t && $t->live()) {
+                return 'Heute ist dein Türchen für ' . $other . ' dran – ein Live-Türchen, also zusammen öffnen.' . $bonus;
+            }
+        }
+        return $own ? 'Heute öffnet ' . $other . ' dein Türchen.' . $bonus : 'Schau mal rein.' . $bonus;
     }
 
     public static function cleanup(): int

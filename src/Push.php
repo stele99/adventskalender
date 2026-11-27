@@ -88,7 +88,13 @@ final class Push
             return 0;
         }
         $keys = self::keys();
-        $webPush = new WebPush(['VAPID' => ['subject' => self::subject(), 'publicKey' => $keys['publicKey'], 'privateKey' => $keys['privateKey']]], ['TTL' => 6 * 3600], 10);
+        // Die Bibliothek meldet ohne GMP/BCMath bei jedem Versand eine Notice – das ist nur ein Tempo-Hinweis
+        set_error_handler(fn(int $no, string $msg) => $no === E_USER_NOTICE && str_contains($msg, 'GMP or BCMath'), E_USER_NOTICE);
+        try {
+            $webPush = new WebPush(['VAPID' => ['subject' => self::subject(), 'publicKey' => $keys['publicKey'], 'privateKey' => $keys['privateKey']]], ['TTL' => 6 * 3600], 10);
+        } finally {
+            restore_error_handler();
+        }
         $n = 0;
         foreach ($rows as $r) {
             foreach (Db::all('SELECT * FROM push_subscriptions WHERE user_id = ?', [$r['user_id']]) as $s) {

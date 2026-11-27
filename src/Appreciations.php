@@ -20,9 +20,15 @@ final class Appreciations
         return Db::one("SELECT * FROM doors WHERE calendar_id = ? AND kind = 'appreciation'", [$cal['id']]);
     }
 
+    /**
+     * Ab wann ausgefüllte Einträge fest sind: am Vorabend 22 Uhr. Bei „Überraschung“ erst mit dem
+     * Aufdecken selbst – sonst verriete die Sperre am Vorabend den geheimen Tag.
+     */
     public static function lockAt(array $cal): int
     {
-        return Schedule::eveCutoff($cal, (int) $cal['appreciation_day']);
+        return $cal['appreciation_surprise']
+            ? Schedule::openAt($cal, (int) $cal['appreciation_day'])
+            : Schedule::eveCutoff($cal, (int) $cal['appreciation_day']);
     }
 
     public static function locked(array $cal): bool
@@ -59,7 +65,7 @@ final class Appreciations
         return true;
     }
 
-    /** @param list<array{position:int,text:string,photo:?string}> $items */
+    /** @param list<array<string,mixed>> $items ungeprüfte Eingaben (position, text, photo) */
     public static function save(array $cal, int $uid, array $items): void
     {
         $locked = self::locked($cal);
@@ -79,7 +85,7 @@ final class Appreciations
                 $old = $existing[$pos] ?? null;
                 if ($locked && $old && $old['text'] !== '') {
                     if ($old['text'] !== $text || $old['photo'] !== $photo) {
-                        throw HttpError::invalid('Seit dem Vorabend um 22:00 Uhr sind die Einträge fest.');
+                        throw HttpError::invalid($cal['appreciation_surprise'] ? 'Die Einträge sind jetzt fest.' : 'Seit dem Vorabend um 22:00 Uhr sind die Einträge fest.');
                     }
                     continue;
                 }

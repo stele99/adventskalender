@@ -18,7 +18,11 @@ final class Rng
         return $min + (int) ($n % ($max - $min + 1));
     }
 
-    /** @template T @param list<T> $items @return list<T> */
+    /**
+     * @template T
+     * @param list<T> $items
+     * @return list<T>
+     */
     public function shuffle(array $items): array
     {
         $items = array_values($items);
@@ -29,7 +33,11 @@ final class Rng
         return $items;
     }
 
-    /** @template T @param list<T> $items @return T */
+    /**
+     * @template T
+     * @param list<T> $items
+     * @return T
+     */
     public function pick(array $items): mixed
     {
         return $items[$this->int(0, count($items) - 1)];

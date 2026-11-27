@@ -142,6 +142,7 @@ export async function render(doorId) {
   }
 
   function apply() {
+    helpBtn.hidden = !(view.door.open && view.game && howto(view, ctx.name));
     renderHead();
     renderRoom();
     renderGame();

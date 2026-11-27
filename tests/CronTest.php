@@ -26,6 +26,22 @@ final class CronTest extends TestCase
         Cron::notifications();
         $this->assertSame(['Türchen 7 ist offen'], $this->queued($b, 'open'));
         $this->assertSame(['Türchen 7 ist offen'], $this->queued($a, 'open'));
+        // A hat Türchen 7 für B befüllt: kein „wartet etwas auf dich“, sondern der Hinweis aufs eigene Live-Türchen
+        $body = Db::value("SELECT body FROM push_queue WHERE user_id = ? AND tag = 'open'", [$a['id']]);
+        $this->assertStringContainsString('dein Türchen für Anna', (string) $body);
+        $this->assertStringContainsString('Live-Türchen', (string) Db::value("SELECT body FROM push_queue WHERE user_id = ? AND tag = 'open'", [$b['id']]));
+    }
+
+    public function testSurpriseDayIsNotRevealedByLock(): void
+    {
+        [$cal, $a] = $this->couple(['appreciation_day' => 'surprise']);
+        $day = (int) $cal['appreciation_day'];
+        \Advent\Appreciations::save($cal, (int) $a['id'], [['position' => 1, 'text' => 'Dein Lachen']]);
+        Clock::set(sprintf('2026-12-%02d 22:30', $day - 1));   // Vorabend des geheimen Tages
+        $this->assertFalse(\Advent\Appreciations::locked($cal));
+        \Advent\Appreciations::save($cal, (int) $a['id'], [['position' => 1, 'text' => 'Dein Lachen am Morgen']]);
+        Clock::set(sprintf('2026-12-%02d 07:00', $day));
+        $this->assertTrue(\Advent\Appreciations::locked($cal));
     }
 
     public function testFillReminders(): void

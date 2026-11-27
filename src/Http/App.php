@@ -160,7 +160,7 @@ final class App
         if (!$user) {
             return ['user' => null, 'google' => Auth::googleConfigured(), 'dev' => Config::isDev(), 'now' => Clock::now()];
         }
-        $cals = array_map(function ($c) use ($user) {
+        $cals = array_map(function ($c) {
             $members = Calendars::members((int) $c['id']);
             $other = $c['role'] === 'owner' ? ($members['partner'] ?? null) : $members['owner'];
             return ['id' => (int) $c['id'], 'title' => $c['title'], 'year' => (int) $c['year'], 'role' => $c['role'], 'partner' => $other ? explode(' ', $other['name'])[0] : null];

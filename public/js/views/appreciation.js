@@ -18,7 +18,7 @@ export async function render(id) {
   el.appendChild(h('div.card.accent',
     h('p', 'Drei Dinge, die du an ', h('b', data.other), ' schätzt. Bleibt bis zum Tag geheim, dann deckt ihr alle 6 gemischt zusammen auf.'),
     h('p.small.muted', data.other + ' hat ' + data.otherCount + ' von 3 eingetragen.' + (data.surprise ? ' Der Tag ist eine Überraschung.' : ' Aufgedeckt wird am ' + data.day + '. Dezember.')),
-    h('p.small.muted', data.locked ? 'Seit dem Vorabend um 22 Uhr sind ausgefüllte Einträge fest.' : (data.lockAt ? 'Änderbar bis ' + fmt.when(data.lockAt) + '.' : 'Änderbar bis zum Vorabend um 22 Uhr.'))));
+    h('p.small.muted', data.locked ? 'Ausgefüllte Einträge sind jetzt fest.' : (data.lockAt ? 'Änderbar bis ' + fmt.when(data.lockAt) + '.' : 'Änderbar, bis ihr die Karten aufdeckt.'))));
   if (data.done) return el;
 
   const form = h('form', { onsubmit: async (e) => {

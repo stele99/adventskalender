@@ -31,7 +31,7 @@ final class MentalMath extends DoorType
                 '+' => [$rng->int(12, 89), $rng->int(7, 79)],
                 '−' => (function () use ($rng) { $a = $rng->int(30, 120); return [$a, $rng->int(6, $a - 5)]; })(),
                 '×' => [$rng->int(3, 12), $rng->int(3, 15)],
-                ':' => (function () use ($rng) { $b = $rng->int(3, 12); return [$b * $rng->int(3, 12), $b]; })(),
+                default => (function () use ($rng) { $b = $rng->int(3, 12); return [$b * $rng->int(3, 12), $b]; })(),   // Teilen
             };
             $out[] = ['a' => $a, 'op' => $op, 'b' => $b];
         }
@@ -44,7 +44,7 @@ final class MentalMath extends DoorType
             '+' => $t['a'] + $t['b'],
             '−' => $t['a'] - $t['b'],
             '×' => $t['a'] * $t['b'],
-            ':' => intdiv($t['a'], $t['b']),
+            default => intdiv($t['a'], $t['b']),   // ':'
         };
     }
 
