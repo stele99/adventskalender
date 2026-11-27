@@ -1,10 +1,11 @@
 // Service Worker: App-Hülle offline, Web Push, Klick auf Benachrichtigung.
-const CACHE = 'advent-v1';
+const CACHE = 'advent-v6';
 const SHELL = ['/', '/css/app.css', '/icons.svg', '/favicon.svg', '/manifest.webmanifest', '/fonts/fraunces-var.woff2', '/fonts/inter-var.woff2',
-  '/js/app.js', '/js/api.js', '/js/ui.js', '/js/push.js',
+  '/js/app.js', '/js/api.js', '/js/ui.js', '/js/push.js', '/js/install.js',
   '/js/views/login.js', '/js/views/home.js', '/js/views/create.js', '/js/views/join.js', '/js/views/invite.js', '/js/views/calendar.js',
   '/js/views/fill.js', '/js/views/editor.js', '/js/views/door.js', '/js/views/appreciation.js', '/js/views/vouchers.js', '/js/views/more.js',
-  '/js/games/common.js', '/js/games/reaction.js', '/js/games/math.js', '/js/games/quiz.js', '/js/games/hints.js', '/js/games/know.js',
+  '/js/games/common.js', '/js/games/howto.js', '/js/games/reaction.js', '/js/games/math.js', '/js/games/memory.js', '/js/games/match3.js', '/js/games/connect4.js', '/js/games/anagram.js', '/js/games/zoom.js', '/js/games/estimate.js', '/js/games/thisorthat.js',
+  '/js/games/sync.js', '/js/games/draw.js', '/js/games/escape.js', '/js/games/lock.js', '/js/games/hideout.js', '/js/games/capsule.js', '/js/games/quiz.js', '/js/games/hints.js', '/js/games/know.js',
   '/js/games/riddle.js', '/js/games/proof.js', '/js/games/voucher.js', '/js/games/appreciation.js', '/js/games/finale.js',
   '/app-icons/icon-192.png'];
 

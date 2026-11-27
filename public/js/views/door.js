@@ -1,11 +1,27 @@
 // Türchen-Ansicht: zu / offen, Live-Raum mit Anwesenheit, gemeinsamer Countdown, Spielmodul, Ergebnis.
-import { h, icon, avatar, bigDoor, fmt, countdownText, errorToast, confetti, confirmSheet } from '../ui.js';
+import { h, icon, avatar, bigDoor, fmt, countdownText, errorToast, confetti, confirmSheet, sheet } from '../ui.js';
+import { howto } from '../games/howto.js';
 import { api } from '../api.js';
 import { S, loadCalendar } from '../app.js';
 
 const GAMES = {
   reaction: () => import('../games/reaction.js'),
   math: () => import('../games/math.js'),
+  memory: () => import('../games/memory.js'),
+  match3: () => import('../games/match3.js'),
+  connect4: () => import('../games/connect4.js'),
+  zoom: () => import('../games/zoom.js'),
+  estimate: () => import('../games/estimate.js'),
+  thisorthat: () => import('../games/thisorthat.js'),
+  sync: () => import('../games/sync.js'),
+  draw: () => import('../games/draw.js'),
+  escape: () => import('../games/escape.js'),
+  lock: () => import('../games/lock.js'),
+  memories: () => import('../games/quiz.js'),
+  countdown: () => import('../games/proof.js'),
+  hideout: () => import('../games/hideout.js'),
+  capsule: () => import('../games/capsule.js'),
+  anagram: () => import('../games/anagram.js'),
   quiz: () => import('../games/quiz.js'),
   emoji: () => import('../games/quiz.js'),
   hints: () => import('../games/hints.js'),
@@ -21,7 +37,7 @@ const GAMES = {
 const POLL_MS = 750;
 
 export async function render(doorId) {
-  let view = await api.get('/doors/' + doorId + '?poll=1');
+  let view = await api.get('/doors/' + doorId);
   if (!S.cal || S.calId !== view.door.calendarId) await loadCalendar(view.door.calendarId).catch(() => null);
   const calId = view.door.calendarId;
 
@@ -34,7 +50,9 @@ export async function render(doorId) {
   const gameBox = h('div');
   const resultBox = h('div');
   const overlay = h('div');
-  el.append(h('div.topbar', h('a.iconbtn', { href: '#/c/' + calId, 'aria-label': 'Zurück' }, icon('chevron-left', 'lg')), h('h1', title(view.door))), head, roomBox, gameBox, resultBox, overlay);
+  const helpBtn = h('button.iconbtn', { 'aria-label': 'So geht’s', title: 'So geht’s', onclick: () => showHowto(true) }, icon('circle-help', 'lg'));
+  el.append(h('div.topbar', h('a.iconbtn', { href: '#/c/' + calId, 'aria-label': 'Zurück' }, icon('chevron-left', 'lg')), h('h1', title(view.door)), helpBtn), head, roomBox, gameBox, resultBox, overlay);
+  let introOpen = false;
 
   let game = null;
   let gameType = null;
@@ -66,22 +84,60 @@ export async function render(doorId) {
     try {
       const v = await api.get('/doors/' + doorId + (needsPresence() ? '?poll=1' : ''));
       const t1 = Date.now();
+      if (v.door.kind === 'practice' && (v.door.type !== view.door.type || (view.door.status === 'done' && v.door.status !== 'done'))) {
+        // neue Übung unter derselben Adresse: Ansicht frisch aufbauen
+        stopped = true;
+        location.reload();
+        return;
+      }
       // Uhrabgleich mit halber Laufzeit; nur übernehmen, wenn die Messung gut war
       const est = v.serverMs - (t0 + t1) / 2;
       if (t1 - t0 < 600 || force) offset = est;
       view = v;
       apply();
+      maybeIntro();
     } catch (e) { /* kurz offline: weiter versuchen */ }
   }
 
-  const needsPresence = () => view.door.open && view.room && view.door.status !== 'done';
+  // im Raum zählt erst, wer die Erklärung gelesen hat – sonst startet der Countdown hinter dem Dialog
+  const needsPresence = () => !introOpen && view.door.open && view.room && view.door.status !== 'done';
+
+  const seenKey = () => 'howto:' + doorId + ':' + view.door.type;
+  function seen() { try { return localStorage.getItem(seenKey()) === '1'; } catch { return false; } }
+  function markSeen() { try { localStorage.setItem(seenKey(), '1'); } catch { /* privat */ } }
+
+  let introTried = false;
+  /** Beim ersten Mal, wenn das Türchen offen ist, die Erklärung zeigen (auch wenn es erst während des Wartens aufgeht). */
+  function maybeIntro() {
+    if (introTried || !view.door.open || !view.game) return false;
+    introTried = true;
+    return showHowto();
+  }
+
+  /** „So geht’s“-Dialog; automatisch einmal pro Türchen, über „?“ jederzeit. */
+  function showHowto(manual = false) {
+    const info = view.door.open && view.game ? howto(view, ctx.name) : null;
+    if (!info || introOpen) return false;
+    if (!manual && (seen() || view.door.status === 'done')) return false;
+    if (!manual) introOpen = true;
+    const live = view.door.mode === 'live' && view.door.status !== 'done';
+    sheet([
+      h('div.row', { style: { gap: '10px', marginBottom: '6px' } }, view.door.icon ? icon(view.door.icon, 'lg') : null, h('h2', { style: { margin: 0 } }, 'So geht’s: ' + (view.door.label || ''))),
+      h('ol.howto', info.steps.map((t) => h('li', t))),
+      info.points ? h('p.hint', h('b', 'Punkte'), info.points) : null,
+      h('button.btn.red.block', { onclick: (e) => e.target.closest('.sheet-bg').click() }, icon(live && !manual ? 'play' : 'check'), live && !manual ? 'Los geht’s' : 'Verstanden'),
+    ], { onClose: () => { markSeen(); if (introOpen) { introOpen = false; poll(true); } } });
+    return true;
+  }
 
   function schedule() {
     clearTimeout(timer);
     if (stopped) return;
     const live = view.door.open && view.room && view.door.status !== 'done';
     const waitingAsync = view.door.open && !view.room && view.door.status !== 'done' && view.game && (view.game.pending || view.game.isAuthor);
-    const ms = live ? POLL_MS : waitingAsync ? 8000 : view.door.open ? 0 : Math.min(60000, Math.max(1000, (view.door.opensAt * 1000 - serverNow()) + 500));
+    // fertiger Übungsraum: weiter beobachten, damit eine neue Übung des anderen hier auftaucht
+    const practiceDone = view.door.kind === 'practice' && view.door.status === 'done';
+    const ms = live ? POLL_MS : practiceDone ? 2000 : waitingAsync ? 8000 : view.door.open ? 0 : Math.min(60000, Math.max(1000, (view.door.opensAt * 1000 - serverNow()) + 500));
     if (ms > 0) timer = setTimeout(async () => { await poll(); schedule(); }, document.hidden ? Math.max(ms, 3000) : ms);
   }
 
@@ -149,7 +205,7 @@ export async function render(doorId) {
         bits.push(h('p.center.muted', mePlayer ? 'Das Spiel läuft schon.' : 'Hier spielt ' + ctx.name(r.players[0]) + ' – du leitest an.'));
       }
       const row = h('div.btn-row');
-      if (other && !myStart && (mePlayer || shared) && !(r.state === 'waiting' && present.has(other.id))) {
+      if (other && !myStart && (mePlayer || shared) && r.soloAllowed !== false && !(r.state === 'waiting' && present.has(other.id))) {
         row.appendChild(h('button.btn.soft', { onclick: async () => {
           if (r.state === 'waiting' && !(await confirmSheet('Allein spielen?', shared ? 'Ihr seht es dann nicht gleichzeitig.' : (other.firstName + ' spielt es später gegen dein Ergebnis.'), 'Los'))) return;
           ctx.act('solo').catch(() => {});
@@ -160,7 +216,7 @@ export async function render(doorId) {
           if (await confirmSheet('Neu starten?', 'Alle Ergebnisse dieses Türchens werden zurückgesetzt.', 'Neu starten', true)) ctx.act('restart').catch(() => {});
         } }, icon('rotate-ccw'), ' Neu starten')));
       }
-      if (!other && !myStart && mePlayer && r.state === 'waiting') {
+      if (!other && !myStart && mePlayer && r.state === 'waiting' && r.soloAllowed !== false) {
         row.appendChild(h('button.btn.soft', { onclick: () => ctx.act('solo').catch(() => {}) }, icon('play'), 'Allein spielen'));
       }
       if (row.children.length) bits.push(row);
@@ -228,6 +284,7 @@ export async function render(doorId) {
   }
 
   apply();
+  if (!maybeIntro()) poll(true);   // ohne Dialog sofort als anwesend melden
   const onVis = () => { if (!document.hidden) poll(true); };
   document.addEventListener('visibilitychange', onVis);
 
@@ -247,5 +304,6 @@ function title(d) {
   if (d.kind === 'practice') return 'Übungsraum';
   if (d.kind === 'finale') return 'Finale';
   if (d.kind === 'appreciation') return 'Was ich an dir schätze';
+  if (d.bonus) return 'Bonus-Duell · ' + d.day;
   return 'Türchen ' + d.day;
 }

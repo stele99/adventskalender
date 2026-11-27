@@ -38,22 +38,39 @@ final class Clock
         if (self::$fixed !== null) {
             return self::$fixed;
         }
-        $fake = Config::isDev() ? Config::get('FAKE_NOW') : null;
-        if ($fake) {
-            // die gefälschte Zeit läuft ab dem ersten Aufruf weiter (Anker in einer Datei), damit Countdowns funktionieren
+        if (Config::isDev()) {
             static $offset = null;
-            if ($offset === null) {
-                $file = Config::dataDir() . '/fake-now.json';
-                $anchor = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
-                if (($anchor['fake'] ?? null) !== $fake) {
-                    $anchor = ['fake' => $fake, 'real' => microtime(true)];
-                    @mkdir(dirname($file), 0775, true);
-                    file_put_contents($file, json_encode($anchor));
-                }
-                $offset = (new \DateTimeImmutable($fake, new \DateTimeZone('Europe/Berlin')))->getTimestamp() - $anchor['real'];
-            }
+            $offset ??= self::devOffset();
             return microtime(true) + $offset;
         }
         return microtime(true);
+    }
+
+    /**
+     * Nur Entwicklung: Zeitreise. FAKE_NOW aus der Umgebung oder per „Zeitreise“ in der App gesetzt;
+     * die Zeit läuft ab dem Setzen weiter (Anker in <DATA_DIR>/fake-now.json).
+     */
+    private static function devOffset(): float
+    {
+        $file = Config::dataDir() . '/fake-now.json';
+        $anchor = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        $env = Config::get('FAKE_NOW');
+        if ($env && ($anchor['fake'] ?? null) !== $env && empty($anchor['manual'])) {
+            $anchor = ['fake' => $env, 'real' => microtime(true)];
+            @mkdir(dirname($file), 0775, true);
+            file_put_contents($file, json_encode($anchor));
+        }
+        if (empty($anchor['fake'])) {
+            return 0.0;
+        }
+        return (new \DateTimeImmutable($anchor['fake'], new \DateTimeZone('Europe/Berlin')))->getTimestamp() - (float) $anchor['real'];
+    }
+
+    /** Nur Entwicklung: Zeitreise setzen (null = echte Zeit). */
+    public static function travel(?string $to): void
+    {
+        $file = Config::dataDir() . '/fake-now.json';
+        @mkdir(dirname($file), 0775, true);
+        file_put_contents($file, json_encode($to === null ? ['manual' => true] : ['fake' => $to, 'real' => microtime(true), 'manual' => true]));
     }
 }

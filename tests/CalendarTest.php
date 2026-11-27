@@ -13,7 +13,7 @@ final class CalendarTest extends TestCase
     public function testAlternatingLayout(): void
     {
         [$cal] = $this->couple();
-        $doors = Db::all('SELECT * FROM doors WHERE calendar_id = ? ORDER BY day, id', [$cal['id']]);
+        $doors = Db::all('SELECT * FROM doors WHERE calendar_id = ? AND bonus = 0 ORDER BY day, id', [$cal['id']]);
         $this->assertCount(24, $doors);
         $this->assertSame('appreciation', $doors[12]['kind']);
         $this->assertSame(13, (int) $doors[12]['day']);

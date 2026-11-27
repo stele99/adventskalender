@@ -67,8 +67,39 @@ abstract class QuizBase extends DoorType
         return $out;
     }
 
+    /** Punkte für den Empfänger nach Anteil richtiger Antworten. */
+    public static function quizPoints(array $answers, int $n): int
+    {
+        $right = count(array_filter($answers, fn($a) => $a['correct']));
+        $ratio = $n ? $right / $n : 0;
+        return $ratio >= 0.8 ? 3 : ($ratio >= 0.5 ? 2 : ($right > 0 ? 1 : 0));
+    }
+
     public function act(Ctx $c, string $action, array $body): void
     {
+        if ($action === 'override') {
+            // Spielleiter wertet eine Antwort um („Zählt doch“ / „Zählt nicht“), auch nachträglich
+            if (!$c->isAuthor() || !($rid = $c->recipientId())) {
+                throw HttpError::forbidden('Umwerten kann nur der Spielleiter.');
+            }
+            $s = $c->state($rid);
+            $i = (int) ($body['index'] ?? -1);
+            if (!isset($s['answers'][$i])) {
+                return;
+            }
+            $s['answers'][$i]['correct'] = !$s['answers'][$i]['correct'];
+            $s['answers'][$i]['override'] = true;
+            $c->savePlay($rid, $s, $c->finished($rid));
+            if ($c->done() && !$c->practice()) {
+                $old = \Advent\Db::one('SELECT * FROM scores WHERE door_id = ? AND user_id = ?', [$c->doorId(), $rid]);
+                if ($old && $old['note'] !== 'nachgeholt') {
+                    $bonus = str_starts_with((string) $old['note'], 'Aufholbonus') ? 1 : 0;
+                    \Advent\Db::run('UPDATE scores SET points = ? WHERE door_id = ? AND user_id = ?',
+                        [self::quizPoints($s['answers'], count($c->content[$this->itemsKey()] ?? [])) + $bonus, $c->doorId(), $rid]);
+                }
+            }
+            return;
+        }
         if ($action !== 'answer') {
             parent::act($c, $action, $body);
         }
@@ -91,11 +122,7 @@ abstract class QuizBase extends DoorType
         $finished = count($answers) >= count($items);
         $c->savePlay($c->uid, ['answers' => $answers], $finished);
         if ($finished) {
-            $n = count($items);
-            $right = count(array_filter($answers, fn($a) => $a['correct']));
-            $ratio = $n ? $right / $n : 0;
-            $points = $ratio >= 0.8 ? 3 : ($ratio >= 0.5 ? 2 : ($right > 0 ? 1 : 0));
-            $c->finish([$c->uid => $points], 'duel');
+            $c->finish([$c->uid => self::quizPoints($answers, count($items))], 'duel');
         }
     }
 }

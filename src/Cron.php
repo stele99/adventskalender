@@ -36,6 +36,7 @@ final class Cron
         }
         $out = [];
         foreach ([
+            'bonus' => fn() => Bonus::syncAll(),
             'autofill' => fn() => Doors::autofill(),
             'notify' => fn() => self::notifications(),
             'push' => fn() => Push::flush(),
@@ -86,20 +87,9 @@ final class Cron
                 }
             }
 
-            // „Du musst Türchen 9 noch befüllen“: 2 Tage vorher und am Vorabend um 18 Uhr
-            foreach ($doors as $d) {
-                if ($d['kind'] !== 'regular' || $d['status'] !== 'empty' || !isset($members[$d['author_role']])) {
-                    continue;
-                }
-                foreach ([2, 1] as $before) {
-                    $at = Schedule::at((int) $cal['year'], (int) $d['day'] - $before, '18:00');
-                    if ($now >= $at && $now <= $at + self::WINDOW && Db::once("fill:{$d['id']}:$before")) {
-                        $body = (int) $cal['autofill'] ? 'Sonst setzt die App um 22 Uhr am Vorabend ein Duell ein.' : 'Es öffnet ' . ($before === 1 ? 'morgen früh' : 'übermorgen') . '.';
-                        Push::queue((int) $members[$d['author_role']]['id'], 'Du musst Türchen ' . $d['day'] . ' noch befüllen', $body, '/#/c/' . $cal['id'] . '/fill', 'fill');
-                        $n++;
-                    }
-                }
-            }
+            // Befüllen: täglich um 18 Uhr eine Sammelnachricht, wenn in den nächsten 2 Tagen eigene Türchen
+            // leer sind; sonst alle 3 Tage ein Überblick über die kommende Woche.
+            $n += self::fillReminders($cal, $members, $doors, $now);
 
             // „Was ich an dir schätze“: 3 Tage vorher und am Vorabend; bei „Überraschung“ ohne Datum
             $appr = array_values(array_filter($doors, fn($d) => $d['kind'] === 'appreciation'))[0] ?? null;
@@ -124,6 +114,56 @@ final class Cron
         return $n;
     }
 
+    private static function fillReminders(array $cal, array $members, array $doors, int $now): int
+    {
+        $today = (new \DateTimeImmutable('@' . $now))->setTimezone(Schedule::tz());
+        $at = $today->setTime(18, 0)->getTimestamp();
+        if ($now < $at || $now > $at + self::WINDOW) {
+            return 0;
+        }
+        $n = 0;
+        $dayStart = $today->setTime(0, 0);
+        foreach ($members as $role => $m) {
+            $empty = [];
+            foreach ($doors as $d) {
+                if ($d['kind'] !== 'regular' || $d['author_role'] !== $role || $d['status'] !== 'empty') {
+                    continue;
+                }
+                $open = Schedule::openAt($cal, (int) $d['day']);
+                if ($open <= $now) {
+                    continue;
+                }
+                $inDays = (int) $dayStart->diff((new \DateTimeImmutable('@' . $open))->setTimezone(Schedule::tz())->setTime(0, 0))->days;
+                $empty[] = ['day' => (int) $d['day'], 'in' => $inDays, 'open' => $open];
+            }
+            usort($empty, fn($a, $b) => $a['day'] <=> $b['day']);
+            $urgent = array_values(array_filter($empty, fn($e) => $e['in'] <= 2));
+            $week = array_values(array_filter($empty, fn($e) => $e['in'] <= 7));
+            $key = 'fill:' . $cal['id'] . ':' . $m['id'] . ':' . $today->format('Y-m-d');
+            $auto = (int) $cal['autofill'] ? ' Sonst setzt die App am Vorabend um 22 Uhr ein Duell ein.' : '';
+            if ($urgent) {
+                if (!Db::once($key)) {
+                    continue;
+                }
+                $when = fn($e) => 'Türchen ' . $e['day'] . ' (' . ($e['in'] <= 1 ? 'morgen' : 'übermorgen') . ')';
+                $title = count($urgent) === 1 ? 'Du musst Türchen ' . $urgent[0]['day'] . ' noch befüllen' : 'Noch ' . count($urgent) . ' Türchen zu befüllen';
+                Push::queue((int) $m['id'], $title, implode(', ', array_map($when, $urgent)) . ' – noch leer.' . $auto, '/#/c/' . $cal['id'] . '/fill', 'fill');
+                $n++;
+            } elseif ($week && (int) $today->format('z') % 3 === 0 && Db::once($key)) {
+                Push::queue((int) $m['id'], 'Noch ' . count($week) . ' Türchen diese Woche leer',
+                    'Das nächste öffnet ' . self::weekday($week[0]['open']) . '. Ein paar Minuten reichen – oder lass die App befüllen.', '/#/c/' . $cal['id'] . '/fill', 'fill');
+                $n++;
+            }
+        }
+        return $n;
+    }
+
+    private static function weekday(int $ts): string
+    {
+        $d = (new \DateTimeImmutable('@' . $ts))->setTimezone(Schedule::tz());
+        return ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][(int) $d->format('w')] . ', ' . $d->format('j') . '.12.';
+    }
+
     private static function openText(array $mine, array $special, array $cal): string
     {
         foreach ($special as $d) {
@@ -131,13 +171,17 @@ final class Cron
                 return 'Heute: „Was ich an dir schätze“. Zusammen aufdecken!';
             }
         }
+        $bonus = array_filter($mine, fn($d) => (int) $d['bonus'] === 1) ? ' Und obendrauf ein Bonus-Duell!' : '';
         foreach ($mine as $d) {
+            if ((int) $d['bonus'] === 1) {
+                continue;
+            }
             $t = Types\Registry::find((string) $d['type']);
             if ($t && $t->live()) {
-                return 'Ein Live-Türchen – am besten zusammen beim Frühstück öffnen.';
+                return 'Ein Live-Türchen – am besten zusammen beim Frühstück öffnen.' . $bonus;
             }
         }
-        return 'Für heute wartet etwas auf dich.';
+        return 'Für heute wartet etwas auf dich.' . $bonus;
     }
 
     public static function cleanup(): int

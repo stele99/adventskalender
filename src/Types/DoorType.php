@@ -57,6 +57,12 @@ abstract class DoorType
         throw HttpError::invalid('Unbekannte Aktion.');
     }
 
+    /** Darf man allein starten (der andere spielt später)? Nicht bei rundenbasierten Spielen zu zweit. */
+    public function soloAllowed(): bool
+    {
+        return true;
+    }
+
     /** Liegt die Frist bei diesem Typ in der Hand des Erstellers? */
     public function hasDeadline(): bool
     {

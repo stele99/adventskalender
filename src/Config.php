@@ -66,7 +66,8 @@ final class Config
         if ($host === '' || !preg_match('/^[A-Za-z0-9.\-]+(:\d+)?$/', $host)) {
             return 'http://localhost:8080';
         }
-        $https = ($_SERVER['HTTPS'] ?? '') === 'on' || !preg_match('/^(localhost|127\.|\[::1\])/', $host);
+        // hinter Cloudflare immer https; nur der Testserver (APP_ENV=dev) läuft auch über http im LAN
+        $https = ($_SERVER['HTTPS'] ?? '') === 'on' || (!self::isDev() && !preg_match('/^(localhost|127\.|\[::1\])/', $host));
         return ($https ? 'https://' : 'http://') . $host;
     }
 

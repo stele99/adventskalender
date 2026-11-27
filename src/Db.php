@@ -185,6 +185,16 @@ final class Db
                 value TEXT NOT NULL
             );
             SQL,
+        // Bonus-Duelle: zusätzliche Türchen, die die App an zufälligen Tagen einsetzt
+        2 => <<<'SQL'
+            ALTER TABLE doors ADD COLUMN bonus INTEGER NOT NULL DEFAULT 0;
+            ALTER TABLE calendars ADD COLUMN bonus_count INTEGER NOT NULL DEFAULT 6;
+            SQL,
+        // „X ist online“: zuletzt gesehen und Abschalter je Kalender
+        3 => <<<'SQL'
+            ALTER TABLE users ADD COLUMN last_seen INTEGER;
+            ALTER TABLE members ADD COLUMN notify_online INTEGER NOT NULL DEFAULT 1;
+            SQL,
     ];
 
     public static function get(): PDO

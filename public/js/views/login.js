@@ -4,7 +4,7 @@ import { S } from '../app.js';
 export function render({ next = '/' } = {}) {
   const nextPath = next.startsWith('/#') ? next : '/';
   const box = h('div',
-    h('div.hero', bigDoor(24, false), h('h1', '861-Adventskalender'),
+    h('div.hero', bigDoor(24, false), h('h1', 'Adventskalender'),
       h('p.muted', 'Für zwei: jeden Morgen ein Türchen, Rätsel und Live-Duelle beim Frühstück im Videocall – bis zum Finale am 24.12.')),
     h('div.card',
       S.me.google

@@ -45,7 +45,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     {
         $a = $this->user('Steffen');
         $b = $this->user('Anna');
-        $cal = Calendars::create($a, $opts + ['title' => 'Advent', 'distribution' => 'alternating', 'appreciation_day' => 13, 'final_word' => 'SCHNEE']);
+        $cal = Calendars::create($a, $opts + ['title' => 'Advent', 'distribution' => 'alternating', 'appreciation_day' => 13, 'final_word' => 'SCHNEE', 'prefill' => 'none']);
         $token = Calendars::createInvite($cal, 'owner');
         Calendars::join($token, $b);
         return [Calendars::find((int) $cal['id']), $a, $b];

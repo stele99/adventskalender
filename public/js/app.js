@@ -1,6 +1,7 @@
 // Einstieg: Anmeldung prüfen, Hash-Router, Navigation unten.
 import { api, setCsrf } from './api.js';
 import { h, icon, clear, errorToast, startSnow, resizeImage, toast } from './ui.js';
+import { maybeInstallHint } from './install.js';
 
 export const S = { me: null, types: null, cal: null, calId: null };
 
@@ -110,6 +111,7 @@ async function route() {
     current = view instanceof Node ? null : view;
     window.scrollTo(0, 0);
     renderNav();
+    if (!/^\/join\//.test(path)) maybeInstallHint();
   } catch (e) {
     if (my !== seq) return;
     if (e.status === 403 || e.status === 404) {

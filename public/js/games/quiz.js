@@ -1,5 +1,5 @@
 // Speed-Quiz und Emoji-Rätsel: Spielleiter sieht alles live, der Empfänger antwortet gegen die Uhr.
-import { h, icon } from '../ui.js';
+import { h, icon, photoUrl } from '../ui.js';
 import { started, rules } from './common.js';
 
 export function create(ctx) {
@@ -12,14 +12,15 @@ export function create(ctx) {
 
   const qView = (q) => q.emoji !== undefined
     ? [h('div.emoji', q.emoji), q.hint ? h('p.center.muted', q.hint) : null]
-    : [h('div.qtext', q.text)];
+    : [q.photo ? h('div.photo', h('img', { src: photoUrl(q.photo), alt: '' })) : null, h('div.qtext', q.text)];
+  const label = (n) => ({ emoji: 'Emoji-Rätsel', memories: 'Erinnerungen' })[n] || 'Fragen';
 
   function update(view) {
     const g = view.game;
     if (g.isLeader) return leader(view, g);
     if (g.done) { clearInterval(barTimer); return summary(g, 'Deine Antworten'); }
     if (!started(ctx, view)) {
-      el.replaceChildren(rules(`${g.count} ${view.door.type === 'emoji' ? 'Emoji-Rätsel' : 'Fragen'} von ${g.leader}, je ${g.limit} Sekunden. Tippfehler und Groß-/Kleinschreibung sind egal.`));
+      el.replaceChildren(rules(`${g.count} ${label(view.door.type)} von ${g.leader}, je ${g.limit} Sekunden. Tippfehler und Groß-/Kleinschreibung sind egal.`));
       return;
     }
     if (sending || (feedback && Date.now() < feedback.until)) return;
@@ -58,7 +59,11 @@ export function create(ctx) {
     }, 100);
   }
 
+  let leaderKey = '';
   function leader(view, g) {
+    const key = JSON.stringify([g.answers, g.index, g.done, started(ctx, view), view.room?.state]);
+    if (key === leaderKey) return;
+    leaderKey = key;
     const head = g.done ? null : started(ctx, view) || view.room?.state === 'running'
       ? h('p.center', h('b', g.player), ' ist bei Frage ', h('b', Math.min(g.index + 1, g.count)), ' von ' + g.count)
       : rules('Du bist Spielleiter: Du siehst Fragen und Lösungen, ' + g.player + ' antwortet. Lies gern vor oder kommentiere im Call.');
@@ -67,8 +72,10 @@ export function create(ctx) {
       return h('div.a' + (a ? (a.correct ? '.ok' : '.no') : '') + (i === g.index && !g.done ? '.current' : ''),
         a ? icon(a.correct ? 'check' : 'x') : h('span.pill', String(i + 1)),
         h('div.grow', q.emoji !== undefined ? h('div', { style: { fontSize: '1.5rem' } }, q.emoji) : h('div', q.text),
+          q.photo ? h('img', { src: photoUrl(q.photo), alt: '', style: { maxHeight: '90px', borderRadius: '8px', margin: '4px 0' } }) : null,
           h('div.small.muted', 'Lösung: ', q.solution),
-          a ? h('div.small', g.player + ': ', h('b', a.given || '—'), a.timeout ? ' (Zeit um)' : '') : null));
+          a ? h('div.small', g.player + ': ', h('b', a.given || '—'), a.timeout ? ' (Zeit um)' : '', a.override ? ' · umgewertet' : '') : null,
+          a ? h('button.linkbtn.small', { style: { padding: '2px 0' }, onclick: () => ctx.act('override', { index: i }).catch(() => {}) }, a.correct ? 'Zählt doch nicht' : 'Zählt doch!') : null));
     })), g.done ? h('p.center', h('b', `${g.correct} von ${g.count} richtig`)) : null);
   }
 
@@ -76,6 +83,7 @@ export function create(ctx) {
     el.replaceChildren(h('div.card', h('h3', title), h('p.center', h('b', `${g.correct} von ${g.count} richtig`)),
       h('div.answers', g.answers.map((a) => h('div.a.' + (a.correct ? 'ok' : 'no'), icon(a.correct ? 'check' : 'x'),
         h('div.grow', a.question.emoji !== undefined ? h('div', a.question.emoji) : h('div', a.question.text),
+          a.question.photo ? h('img', { src: photoUrl(a.question.photo), alt: '', style: { maxHeight: '90px', borderRadius: '8px', margin: '4px 0' } }) : null,
           h('div.small', 'Du: ', h('b', a.given || '—'), a.correct ? '' : ' · richtig: ' + a.solution.split(/[;|]/)[0])))))));
   }
 

@@ -105,6 +105,7 @@ final class App
 
         $user = $this->user();
         $uid = (int) $user['id'];
+        \Advent\Online::touch($user);
 
         if ($method === 'POST' && preg_match('#^/join/([A-Za-z0-9_-]{20,80})$#', $path, $m)) {
             $cal = Calendars::join($m[1], $user);
@@ -132,6 +133,14 @@ final class App
                 throw HttpError::notFound('Bild nicht gefunden.');
             }
             return Response::file(Files::path($file), 'image/jpeg', 'private, max-age=31536000, immutable');
+        }
+        if ($method === 'POST' && $path === '/dev/time' && Config::isDev()) {
+            $to = $body['to'] ?? null;
+            if ($to !== null && !preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}$/', (string) $to)) {
+                throw HttpError::invalid('Bitte Datum und Uhrzeit angeben.');
+            }
+            Clock::travel($to === null ? null : str_replace('T', ' ', (string) $to));
+            return Response::json(['ok' => true]);
         }
         if (str_starts_with($path, '/push/')) {
             return $this->push($method, substr($path, 6), $uid, $body);
@@ -198,7 +207,7 @@ final class App
             return Response::json($this->appreciationView($cal, $uid));
         }
         if ($method === 'GET' && $action === 'vouchers') {
-            return Response::json(['vouchers' => $this->vouchers($cal, $uid)]);
+            return Response::json(['vouchers' => $this->vouchers($cal, $uid), 'capsules' => $this->capsules($cal, $uid)]);
         }
         if ($method !== 'POST') {
             throw HttpError::notFound();
@@ -211,7 +220,12 @@ final class App
                 Calendars::update($cal, $role, $body);
                 return Response::json(['ok' => true]);
             case 'notify':
-                Calendars::setNotifyTime($id, $uid, (string) ($body['time'] ?? ''));
+                if (array_key_exists('time', $body)) {
+                    Calendars::setNotifyTime($id, $uid, (string) $body['time']);
+                }
+                if (array_key_exists('online', $body)) {
+                    Calendars::setNotifyOnline($id, $uid, !empty($body['online']));
+                }
                 return Response::json(['ok' => true]);
             case 'delete':
                 if (trim((string) ($body['confirm'] ?? '')) !== $cal['title']) {
@@ -222,6 +236,9 @@ final class App
             case 'appreciation':
                 Appreciations::save($cal, $uid, array_values((array) ($body['items'] ?? [])));
                 return Response::json($this->appreciationView(Calendars::find($id), $uid));
+            case 'prefill':
+                // „Den Rest von der App befüllen lassen“: alle eigenen leeren Türchen
+                return Response::json(['filled' => \Advent\Prefill::run($cal, 'all', [$role])]);
             case 'practice':
                 return Response::json(['id' => Doors::practice($cal, $role, (string) ($body['type'] ?? ''), $uid)]);
         }
@@ -251,6 +268,9 @@ final class App
             if ($door['kind'] === 'appreciation' && $cal['appreciation_surprise'] && !$open && $door['status'] !== 'done') {
                 continue;   // Überraschung: Tag erst verraten, wenn es so weit ist
             }
+            if ($door['bonus'] && !$open) {
+                continue;   // Bonus-Duelle bleiben bis zum Öffnen geheim
+            }
             if ($ctx->isAuthor()) {
                 $mineTotal++;
                 $filled += $door['status'] !== 'empty' ? 1 : 0;
@@ -260,6 +280,7 @@ final class App
             $days[(int) $door['day']]['doors'][] = [
                 'id' => (int) $door['id'],
                 'kind' => $door['kind'],
+                'bonus' => (bool) $door['bonus'],
                 'status' => $door['status'],
                 'open' => $open,
                 'mine' => $ctx->isAuthor(),
@@ -283,13 +304,13 @@ final class App
         return [
             'calendar' => [
                 'id' => $calId, 'title' => $cal['title'], 'year' => (int) $cal['year'], 'distribution' => $cal['distribution'],
-                'openTime' => $cal['open_time'], 'autofill' => (bool) $cal['autofill'], 'surprise' => (bool) $cal['appreciation_surprise'],
+                'openTime' => $cal['open_time'], 'autofill' => (bool) $cal['autofill'], 'bonusCount' => (int) $cal['bonus_count'], 'surprise' => (bool) $cal['appreciation_surprise'],
                 'appreciationDay' => $cal['appreciation_surprise'] ? null : (int) $cal['appreciation_day'],
                 'wordLength' => mb_strlen((string) $cal['final_word']),
                 'finalWord' => $role === 'owner' ? $cal['final_word'] : null,
                 'isOwner' => $role === 'owner',
             ],
-            'me' => ['id' => $uid, 'role' => $role, 'notifyTime' => $members[$role]['notify_time']],
+            'me' => ['id' => $uid, 'role' => $role, 'notifyTime' => $members[$role]['notify_time'], 'notifyOnline' => (bool) $members[$role]['notify_online']],
             'members' => array_values(array_map(fn($m) => ['id' => (int) $m['id'], 'name' => $m['name'], 'firstName' => explode(' ', $m['name'])[0], 'avatar' => $m['avatar_url'], 'role' => $m['role'], 'points' => $totals[(int) $m['id']] ?? 0], $members)),
             'partnerJoined' => $other !== null,
             'invite' => $invite,
@@ -359,6 +380,17 @@ final class App
             'redeemed' => $v['redeemed_at'] !== null, 'redeemedAt' => $v['redeemed_at'] !== null ? (int) $v['redeemed_at'] : null,
             'mine' => (int) $v['recipient_id'] === $uid, 'from' => $names[$v['author_role']] ?? '?',
         ], Db::all('SELECT v.*, d.day, d.author_role FROM vouchers v JOIN doors d ON d.id = v.door_id WHERE d.calendar_id = ? ORDER BY d.day', [$cal['id']]));
+    }
+
+    private function capsules(array $cal, int $uid): array
+    {
+        $members = Calendars::members((int) $cal['id']);
+        $role = Calendars::role((int) $cal['id'], $uid);
+        $opensAt = \Advent\Types\TimeCapsule::opensAt($cal);
+        return array_map(fn($d) => [
+            'doorId' => (int) $d['id'], 'day' => (int) $d['day'], 'opensAt' => $opensAt, 'sealed' => Clock::now() < $opensAt,
+            'mine' => $d['author_role'] !== $role, 'from' => explode(' ', $members[$d['author_role']]['name'] ?? '?')[0],
+        ], Db::all("SELECT * FROM doors WHERE calendar_id = ? AND type = 'capsule' AND status = 'done' ORDER BY day", [$cal['id']]));
     }
 
     // ---------------------------------------------------------------- Türchen

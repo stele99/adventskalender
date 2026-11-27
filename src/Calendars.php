@@ -27,7 +27,7 @@ final class Calendars
     public static function members(int $calId): array
     {
         $out = [];
-        foreach (Db::all('SELECT u.id, u.name, u.email, u.avatar_url, m.role, m.notify_time, m.joined_at FROM members m JOIN users u ON u.id = m.user_id WHERE m.calendar_id = ?', [$calId]) as $m) {
+        foreach (Db::all('SELECT u.id, u.name, u.email, u.avatar_url, u.last_seen, m.role, m.notify_time, m.notify_online, m.joined_at FROM members m JOIN users u ON u.id = m.user_id WHERE m.calendar_id = ?', [$calId]) as $m) {
             $out[$m['role']] = $m;
         }
         return $out;
@@ -67,12 +67,14 @@ final class Calendars
         }
         $openTime = Schedule::validTime((string) ($in['open_time'] ?? '')) ? $in['open_time'] : '06:00';
         $autofill = array_key_exists('autofill', $in) ? (!empty($in['autofill']) ? 1 : 0) : 1;
+        $bonus = array_key_exists('bonus_count', $in) ? max(0, min(Bonus::MAX, (int) $in['bonus_count'])) : 6;
+        $prefill = isset(Prefill::MODES[$in['prefill'] ?? '']) ? $in['prefill'] : 'half';
         $year = Schedule::yearForNew();
 
-        return Db::transaction(function () use ($user, $title, $distribution, $word, $seed, $day, $surprise, $openTime, $year, $autofill) {
+        return Db::transaction(function () use ($user, $title, $distribution, $word, $seed, $day, $surprise, $openTime, $year, $autofill, $bonus, $prefill) {
             $now = Clock::now();
-            $id = Db::insert('INSERT INTO calendars (title, owner_id, year, distribution, appreciation_day, appreciation_surprise, final_word, open_time, autofill, seed, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [$title, $user['id'], $year, $distribution, $day, $surprise ? 1 : 0, $word, $openTime, $autofill, $seed, $now]);
+            $id = Db::insert('INSERT INTO calendars (title, owner_id, year, distribution, appreciation_day, appreciation_surprise, final_word, open_time, autofill, bonus_count, seed, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [$title, $user['id'], $year, $distribution, $day, $surprise ? 1 : 0, $word, $openTime, $autofill, $bonus, $seed, $now]);
             Db::run('INSERT INTO members (calendar_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)', [$id, $user['id'], 'owner', $now]);
             $door = fn(int $d, ?string $author, string $kind = 'regular', ?string $type = null, string $status = 'empty') =>
                 Db::run('INSERT INTO doors (calendar_id, day, author_role, kind, type, status, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [$id, $d, $author, $kind, $type, $status, $now]);
@@ -93,7 +95,10 @@ final class Calendars
                 }
             }
             $door(24, null, 'finale', 'finale', 'filled');
-            return self::find($id);
+            $cal = self::find($id);
+            Prefill::run($cal, $prefill);
+            Bonus::sync($cal);
+            return $cal;
         });
     }
 
@@ -127,7 +132,9 @@ final class Calendars
             }
             $word = self::cleanWord((string) $in['final_word']);
         }
-        Db::run('UPDATE calendars SET title = ?, open_time = ?, autofill = ?, final_word = ? WHERE id = ?', [$title, $open, $autofill, $word, $cal['id']]);
+        $bonus = array_key_exists('bonus_count', $in) ? max(0, min(Bonus::MAX, (int) $in['bonus_count'])) : (int) $cal['bonus_count'];
+        Db::run('UPDATE calendars SET title = ?, open_time = ?, autofill = ?, final_word = ?, bonus_count = ? WHERE id = ?', [$title, $open, $autofill, $word, $bonus, $cal['id']]);
+        Bonus::sync(self::find((int) $cal['id']));
     }
 
     public static function delete(array $cal, string $role): void
@@ -139,6 +146,11 @@ final class Calendars
             Db::run('DELETE FROM calendars WHERE id = ?', [$cal['id']]);
         });
         Files::deleteCalendar((int) $cal['id']);
+    }
+
+    public static function setNotifyOnline(int $calId, int $uid, bool $on): void
+    {
+        Db::run('UPDATE members SET notify_online = ? WHERE calendar_id = ? AND user_id = ?', [$on ? 1 : 0, $calId, $uid]);
     }
 
     public static function setNotifyTime(int $calId, int $uid, string $time): void
@@ -235,7 +247,7 @@ final class Calendars
     public static function letters(array $cal, bool $all = false): array
     {
         $chars = mb_str_split((string) $cal['final_word']);
-        $doneDays = array_map('intval', array_column(Db::all("SELECT DISTINCT day FROM doors WHERE calendar_id = ? AND status = 'done' AND kind IN ('regular', 'appreciation')", [$cal['id']]), 'day'));
+        $doneDays = array_map('intval', array_column(Db::all("SELECT DISTINCT day FROM doors WHERE calendar_id = ? AND status = 'done' AND kind IN ('regular', 'appreciation') AND bonus = 0", [$cal['id']]), 'day'));
         $out = [];
         foreach (self::letterDays(count($chars)) as $i => $day) {
             $out[] = ['day' => $day, 'letter' => ($all || in_array($day, $doneDays, true)) ? $chars[$i] : null];

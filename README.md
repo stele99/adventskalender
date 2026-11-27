@@ -14,8 +14,10 @@ cp .env.example .env          # APP_ENV=dev: Anmeldung nur mit Namen, Daten in .
 php -S 127.0.0.1:8080 -t public public/router.php
 ```
 
-Mit `FAKE_NOW=2026-12-01 07:00` in `.env` läuft die Uhr ab diesem Zeitpunkt (nur mit `APP_ENV=dev`),
-so lassen sich Türchen vor dem Advent ausprobieren. Zwei Nutzer: zweites Browserfenster privat öffnen.
+Mit `APP_ENV=dev` gibt es unter „Mehr“ eine **Zeitreise** (oder `FAKE_NOW=2026-12-01 07:00` in
+`.env`): Die Uhr läuft ab dem gewählten Zeitpunkt weiter, so lassen sich Türchen vor dem Advent
+ausprobieren. Zwei Nutzer: zweites Browserfenster privat öffnen. Im LAN erreichbar mit
+`php -S 0.0.0.0:8080 …` (im Entwicklungsmodus klappt die Anmeldung dann auch über `http`).
 
 Tests: `vendor/bin/phpunit` (In-Memory-SQLite, `Clock::set()` für die Zeit).
 
@@ -28,10 +30,22 @@ Tests: `vendor/bin/phpunit` (In-Memory-SQLite, `Clock::set()` für die Zeit).
 - **Befüllen**: pro Türchen Typ wählen, Formular ausfüllen, „Beispiel übernehmen“. Lösungen
   (`secret`-Felder) liegen getrennt in `solution_json` und gehen nie an den Browser des Empfängers.
   Inhalte des Gegenübers liefert der Server erst ab Öffnungszeit (Serverzeit, Europe/Berlin).
-- **Türchen-Typen (MVP)**: Reaktions-Duell, Speed-Quiz, Emoji-Rätsel, Kopfrechnen-Sprint,
-  Geteilte Hinweise, Wer kennt wen besser, Rätsel des Tages, Foto-Challenge, Gutes tun, Gutschein,
-  dazu die Spezial-Türchen „Was ich an dir schätze“ und Finale. Die übrigen 13 Typen aus dem Konzept
-  stehen als „kommt bald“ in der Auswahl (`Registry::PLANNED`).
+- **Türchen-Typen**: alle 23 aus dem Konzept plus die Spezial-Türchen „Was ich an dir schätze“
+  und Finale.
+  - *Duell*: Reaktions-Duell, Speed-Quiz, Emoji-Rätsel, Zoom-Bild, Kopfrechnen-Sprint, Memory-Duell,
+    Anagramm-Rennen, Schätz-Duell, Plätzchen-Tausch (Match-3, 60 s), Vier in einer Reihe (nur zu zweit)
+  - *Kooperativ*: Geteilte Hinweise, Montagsmaler (Live-Zeichnen), Gedanken-Sync,
+    Mini-Escape-Room, Gemeinsames Codeschloss
+  - *Kennen*: Wer kennt wen besser, Dies oder das, Erinnerungs-Quiz
+  - *Tag*: Rätsel des Tages, Foto-Challenge, Gutes tun, Countdown-Aufgabe
+  - *Überraschung*: Gutschein, Versteck oder Post, Zeitkapsel (öffnet am 1.12. nächsten Jahres)
+- **Bonus-Duelle**: An zufälligen Tagen (keine / 6 / 12, beim Anlegen und unter „Mehr“) legt die
+  App zusätzlich ein inhaltsfreies Live-Duell an (Reaktion, Kopfrechnen, Memory, Anagramm, Schätzen). Es
+  bleibt bis zum Öffnen geheim, zählt für die Punkte, aber nicht fürs Lösungswort (`src/Bonus.php`).
+- **„So geht’s“**: Beim ersten Öffnen eines Türchens erklärt ein Dialog das Spiel passend zur
+  Rolle (Spieler, Spielleiter, Zeichner …) samt Punkteregel; über „?“ jederzeit wieder. Im Live-Raum
+  zählt erst als anwesend, wer den Dialog geschlossen hat – der Countdown startet also nie dahinter.
+  Texte: `public/js/games/howto.js`.
 - **Live-Raum**: Polling alle 750 ms, nur solange ein Live-Türchen offen ist. Sind beide da, setzt
   der Server einen gemeinsamen Start 3,5 s in der Zukunft; jedes Handy misst lokal mit
   `performance.now()` und schickt nur das Ergebnis. „Allein spielen“, wenn der andere nicht da ist
@@ -39,12 +53,26 @@ Tests: `vendor/bin/phpunit` (In-Memory-SQLite, `Clock::set()` für die Zeit).
 - **Punkte**: Duell 3/1 (Gleichstand 2/2), kooperativ je 2, über den Tag 2 innerhalb der Frist.
   Aufholbonus +1 bei Duellen ab 10 Punkten Rückstand. Live-Türchen bringen nur an ihrem Tag Punkte.
   Jedes erledigte Türchen deckt einen Buchstaben des Lösungsworts auf.
-- **Auto-Befüllen**: leere Türchen bekommen am Vorabend um 22:00 ein Reaktions- oder Kopfrechen-Duell.
+- **Vorbefüllen**: Beim Anlegen füllt die App per Zufall die Hälfte (oder alle / keine) der Türchen
+  jedes Teilnehmers mit fertigen Inhalten (Duelle, Beispiel-Quiz, Rätsel, gute Taten,
+  Foto-Aufgaben …); Türchen 1 ist immer ein Reaktions-Duell. Unter „Befüllen“ gibt es „Rest von der
+  App befüllen lassen“ (`src/Prefill.php`).
+- **Einrichtung**: Beim Anlegen sind nur Titel, Verteilung und Vorbefüllen zu entscheiden, der Rest
+  steckt in „Weitere Einstellungen“. Im Kalender führt eine Checkliste durch Einladen, 3 Dinge,
+  Türchen, Installieren und Benachrichtigungen.
+- **Auto-Befüllen**: leere Türchen bekommen am Vorabend um 22:00 ein inhaltsfreies Duell.
 - **Übungsraum** (Tab „Mehr“): Live-Typen jederzeit ohne Punkte ausprobieren – für den Test mit
   zwei Handys im echten Videocall vor dem 1.12.
 - **Push** (Web Push, VAPID): „Türchen 7 ist offen“ zur eigenen Uhrzeit, Erinnerung ans Befüllen
   (2 Tage vorher und am Vorabend um 18 Uhr), Erinnerung an die 3 Dinge, Nachweis eingereicht /
-  bestätigt, „Steffen wartet bei Türchen 7“. Auf dem iPhone nur mit App auf dem Home-Bildschirm.
+  bestätigt, „Steffen wartet bei Türchen 7“ und „Steffen ist gerade online“ (`src/Online.php`: nur
+  1.–24.12., wer nach 15 Minuten Pause die App öffnet, höchstens alle 3 Stunden, nicht 22:30–6 Uhr,
+  nicht wenn der andere selbst gerade da ist, abschaltbar unter „Mehr“). Auf dem iPhone nur mit App
+  auf dem Home-Bildschirm.
+- **Installieren**: Wer die App im Handy-Browser öffnet, bekommt den Hinweis „Als App auf den
+  Home-Bildschirm“ (Android mit Installieren-Knopf, iPhone mit Anleitung; „Später“ = 3 Tage Ruhe).
+  Im Kalender fragt eine Karte nach Benachrichtigungen (`public/js/install.js`). App-Name
+  „Adventskalender“, Icons aus `public/app-icon.svg` per `tools/make-icons.cjs`.
 - **Fotos**: im Browser auf 1600 px verkleinert, auf dem Server mit GD neu kodiert (EXIF/GPS fällt
   weg), Ablage unter `<DATA_DIR>/uploads/`, Auslieferung nur nach Berechtigungsprüfung.
 
@@ -56,6 +84,17 @@ Tests: `vendor/bin/phpunit` (In-Memory-SQLite, `Clock::set()` für die Zeit).
 - **Geteilte Hinweise**: Der Empfänger löst mit Hinweis A, der Ersteller hält Hinweis B und gibt ihn
   im Call weiter.
 - **Gutschein**: Auspacken gibt den Buchstaben, aber keine Punkte.
+- **Memory-Duell und Anagramm-Rennen** laufen ohne Eingabe (Symbole bzw. eingebaute Wortliste);
+  eigene Fotos bzw. eigene Wörter gibt es noch nicht.
+- **Schätz-Duell** nimmt ohne eigene Fragen welche aus einem eingebauten Katalog (dann schätzen
+  beide). Mit eigenen Fragen kennt der Ersteller die Zahlen, dann schätzt nur der Empfänger und eine
+  Runde zählt bei höchstens 25 % Abweichung.
+- **Spielleiter-Prinzip** auch bei Zoom-Bild, Erinnerungs-Quiz, Escape-Room und Codeschloss: Wer
+  befüllt, kennt die Lösung und hilft bzw. leitet an. Beim Montagsmaler zeichnet der Ersteller.
+  Beim Quiz und Zoom-Bild kann der Spielleiter knappe Antworten gelten lassen.
+- **Gedanken-Sync** ist ab 2 von 5 gleichen Wörtern gelöst; knapp daneben dürfen beide per
+  „Zählt!“ werten. **Montagsmaler** ist ab 2 von 3 erratenen Begriffen gelöst.
+- **Versteck oder Post** und **Zeitkapsel** geben wie der Gutschein den Buchstaben, keine Punkte.
 - **Schätzen-Tag „Überraschung“**: Das Spezial-Türchen kommt zusätzlich zum normalen Türchen, damit
   „Meine Türchen“ den Tag nicht verrät. Erinnerungen kommen dann am 1., 4. und 7.12.
 - **E-Mail-Erinnerungen** aus dem Konzept fehlen noch (kein SMTP konfiguriert); Push ist eingebaut.
@@ -82,11 +121,15 @@ Vorlage: [docker/env.example](docker/env.example).
 
 - **Nach jedem Deploy:** `php tools/console.php migrate` (sonst zieht die App das Schema beim ersten
   Zugriff nach).
-- **Zeitgesteuertes** (Auto-Befüllen, Push, Aufräumen, nächtliche Sicherung per `VACUUM INTO` nach
-  `<DATA_DIR>/backups/`, 14 Stück): läuft nach normalen Anfragen höchstens einmal pro Minute mit.
-  Damit die Push-Nachricht um 6:30 pünktlich kommt, auch wenn niemand die App offen hat, braucht es
-  einen Webcron jede Minute auf `https://<domain>/cron` mit `CRON_TOKEN`
-  (oder `php /app/tools/console.php cron` im Container).
+- **Webcron (empfohlen):** jede Minute `https://<domain>/cron?token=<CRON_TOKEN>` aufrufen
+  (`CRON_TOKEN` in der ENV, mindestens 16 Zeichen; alternativ Header `X-Cron-Token`). Ohne oder mit
+  falschem Token antwortet `/cron` mit 403. Der Cron erledigt: Push „Türchen X ist offen“ zur eigenen
+  Uhrzeit (Standard 6:30), Befüll-Erinnerungen (täglich 18 Uhr, wenn in den nächsten 2 Tagen eigene
+  Türchen leer sind, sonst alle 3 Tage ein Wochenüberblick), Erinnerung an die 3 Dinge, Auffüllen
+  leerer Türchen um 22 Uhr, Bonus-Duelle, Push-Versand, Aufräumen und die nächtliche Sicherung per
+  `VACUUM INTO` nach `<DATA_DIR>/backups/` (14 Stück). Ohne Webcron läuft das nur nach normalen
+  Anfragen mit – dann kommt die Morgen-Nachricht erst, wenn jemand die App öffnet.
+  Im Container geht auch `php /app/tools/console.php cron`.
 - **Lebenstest:** `GET /health` → 200 / 503.
 - **Notfallzugang**, falls Google streikt: `php tools/console.php login-link <email>`.
 - **Google-Client im Testmodus:** nur eingetragene Testnutzer können sich anmelden – die Adresse des

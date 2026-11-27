@@ -57,8 +57,8 @@ final class Finale extends DoorType
         $out = [];
         foreach (Db::all("SELECT * FROM doors WHERE calendar_id = ? AND kind IN ('regular', 'appreciation') ORDER BY day, id", [$c->cal['id']]) as $d) {
             $type = $d['type'] ? Registry::find($d['type']) : null;
-            $out[] = ['day' => (int) $d['day'], 'type' => $type?->meta()['label'] ?? 'leer', 'icon' => $type?->meta()['icon'] ?? 'circle',
-                'author' => $d['auto'] ? 'der App' : ($d['author_role'] ? $c->firstName($c->idOf($d['author_role'])) : null), 'status' => $d['status'], 'scores' => $scores[(int) $d['id']] ?? []];
+            $out[] = ['day' => (int) $d['day'], 'type' => ($d['bonus'] ? 'Bonus: ' : '') . ($type?->meta()['label'] ?? 'leer'), 'icon' => $type?->meta()['icon'] ?? 'circle',
+                'author' => $d['auto'] && !$d['bonus'] ? 'der App' : ($d['author_role'] ? $c->firstName($c->idOf($d['author_role'])) : null), 'status' => $d['status'], 'scores' => $scores[(int) $d['id']] ?? []];
         }
         return $out;
     }

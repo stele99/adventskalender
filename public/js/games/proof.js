@@ -1,11 +1,12 @@
 // Foto-Challenge und Gutes tun: Nachweis einreichen, Ersteller bestätigt.
-import { h, icon, photoUrl, fmt, errorToast } from '../ui.js';
+import { h, icon, photoUrl, fmt, errorToast, countdownText } from '../ui.js';
 import { uploadPhoto } from '../app.js';
 
 export function create(ctx) {
   const el = h('div');
   let lastKey = '';
   const draft = { text: '', photo: null };
+  let countdownTimer = null;
 
   function update(view) {
     const g = view.game;
@@ -13,6 +14,17 @@ export function create(ctx) {
     if (key === lastKey) return;
     lastKey = key;
     const bits = [h('div.card', h('div.riddle', g.task)), g.photo ? h('div.photo', h('img', { src: photoUrl(g.photo), alt: '' })) : null];
+    if (g.countdown && view.door.status !== 'done') {
+      const clock = h('div.task');
+      const tick = () => {
+        const left = g.deadline - Math.floor(ctx.serverNow() / 1000);
+        clock.textContent = left <= 0 ? 'Zeit um' : [Math.floor(left / 3600), Math.floor(left % 3600 / 60), left % 60].map((n) => String(n).padStart(2, '0')).join(':');
+      };
+      tick();
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(tick, 1000);
+      bits.splice(1, 0, h('div.card.center', h('p.small.muted', 'Noch bis ' + fmt.time(g.deadline) + ' Uhr'), clock));
+    }
     for (const p of g.proofs) {
       bits.push(h('div.card' + (p.confirmed ? '.accent' : ''),
         h('div.row.between', h('b', p.confirmed ? 'Bestätigt ✓' : p.rejected ? 'Nochmal, bitte' : 'Nachweis'), h('span.small.muted', fmt.when(p.submittedAt) + (p.inTime ? '' : ' · nach der Frist'))),
@@ -58,5 +70,5 @@ export function create(ctx) {
     return box;
   }
 
-  return { el, update };
+  return { el, update, destroy: () => clearInterval(countdownTimer) };
 }

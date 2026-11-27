@@ -140,6 +140,7 @@ final class Doors
                 'calendarId' => (int) $c->cal['id'],
                 'day' => (int) $c->door['day'],
                 'kind' => $c->door['kind'],
+                'bonus' => (bool) ($c->door['bonus'] ?? false),
                 'status' => $c->door['status'],
                 'type' => $visible ? $c->door['type'] : null,
                 'label' => $visible ? ($meta['label'] ?? null) : null,
@@ -208,6 +209,7 @@ final class Doors
             'started' => array_map(fn($u) => isset($plays[$u]) && $plays[$u]['started_at'] !== null, array_combine($players, $players) ?: []),
             'finished' => array_map(fn($u) => $c->finished($u), array_combine($players, $players) ?: []),
             'solo' => $c->anySolo(),
+            'soloAllowed' => $type->soloAllowed(),
             'members' => array_values(array_map(fn($m) => ['id' => (int) $m['id'], 'name' => $m['name'], 'firstName' => explode(' ', $m['name'])[0], 'avatar' => $m['avatar_url']], $c->members)),
         ];
     }
@@ -280,6 +282,9 @@ final class Doors
                 throw HttpError::invalid('Dieses Türchen ist schon fertig gespielt.');
             }
             if ($action === 'solo') {
+                if (!$type->soloAllowed()) {
+                    throw HttpError::invalid('Dieses Spiel geht nur zu zweit – warte, bis ' . $c->firstName($c->otherId()) . ' da ist.');
+                }
                 $players = $type->players($c);
                 $shared = in_array($type::KEY, ['appreciation', 'finale'], true);
                 if (!$shared && !in_array($c->uid, $players, true)) {
@@ -312,6 +317,9 @@ final class Doors
         $type = Registry::get($typeKey);
         if (!$type->live() || !empty($type->meta()['special'])) {
             throw HttpError::invalid('Üben geht mit den Live-Türchen.');
+        }
+        if (!Registry::practiceable($type)) {
+            throw HttpError::invalid('Dieser Typ braucht eigene Fotos und lässt sich nicht im Übungsraum spielen.');
         }
         $members = Calendars::members((int) $cal['id']);
         if (!isset($members['partner']) && !in_array($typeKey, Registry::AUTOFILL, true)) {

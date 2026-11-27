@@ -372,3 +372,98 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shado
 .empty-state .icon { width: 48px; height: 48px; margin-bottom: 8px; color: var(--gold); }
 code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: .88em; }
 .share-url { word-break: break-all; font-size: .85rem; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+
+/* Memory */
+.memory { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.mcard { aspect-ratio: 1; border: none; padding: 0; border-radius: 12px; position: relative; cursor: pointer; background: none; perspective: 500px; touch-action: manipulation; }
+.mcard span { position: absolute; inset: 0; border-radius: 12px; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .3s; }
+.mcard .back { background: var(--red); background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .18) 0 10%, transparent 11%), radial-gradient(circle at 70% 70%, rgba(255, 255, 255, .12) 0 8%, transparent 9%); }
+.mcard .front { background: var(--surface); border: 2px solid var(--gold); font-size: 2rem; transform: rotateY(180deg); }
+.mcard.up .back { transform: rotateY(180deg); }
+.mcard.up .front { transform: rotateY(0); }
+.mcard.done .front { background: color-mix(in srgb, var(--gold) 25%, var(--surface)); opacity: .75; }
+
+/* Anagramm */
+.slots { display: flex; justify-content: center; gap: 5px; margin: 18px 0 14px; flex-wrap: wrap; }
+.slots span { width: 34px; height: 42px; border-radius: 8px; border-bottom: 3px solid var(--gold); display: grid; place-items: center; font-family: var(--font-head); font-weight: 750; font-size: 1.4rem; background: var(--surface-2); }
+.slots.ok span { background: var(--ok); color: #fff; border-color: var(--ok); }
+.letters { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
+.letters button { width: 46px; height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-family: var(--font-head); font-weight: 750; font-size: 1.5rem; cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 0 var(--line); }
+.letters button.used { opacity: .25; }
+.tile .flag i.bonus { background: var(--gold); color: #2a2000; }
+
+/* Zoom-Bild */
+.zoom { border-radius: 14px; overflow: hidden; aspect-ratio: 1; background: var(--surface-2); margin: 0 0 12px; }
+.zoom img { width: 100%; height: 100%; object-fit: cover; transform-origin: center; will-change: transform; }
+
+/* Dies oder das */
+.toggle button.opt.on { background: var(--green); color: #fff; border-color: var(--green); }
+
+/* Montagsmaler */
+.drawpad { width: 100%; aspect-ratio: 1; border-radius: 14px; border: 2px solid var(--gold); background: #fffdf8; touch-action: none; display: block; }
+.palette { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; }
+.palette button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; }
+.palette button.on { box-shadow: 0 0 0 3px var(--gold); }
+.palette .wbtn { width: auto; border-radius: 10px; padding: 0 10px; background: var(--surface); font-size: .7rem; letter-spacing: -2px; }
+
+/* Codeschloss */
+.lockbox { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px; margin: 10px 0; border-radius: 18px; background: var(--surface); border: 2px solid var(--gold); }
+.lockbox > .icon { color: var(--red); }
+.lockbox.open > .icon { color: var(--ok); }
+.wheels { display: flex; gap: 8px; }
+.wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wheel b { width: 44px; height: 54px; display: grid; place-items: center; border-radius: 10px; background: var(--night); color: #fff; font-family: var(--font-head); font-size: 1.8rem; }
+.wheel button { width: 44px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; }
+
+/* Zeitkapsel */
+.capsule { width: 96px; height: 96px; margin: 10px auto; border-radius: 50%; display: grid; place-items: center; background: var(--night); color: var(--gold); box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 40%, transparent); }
+.capsule.open { background: var(--gold); color: var(--night); }
+
+/* So geht’s */
+ol.howto { margin: 8px 0 14px; padding-left: 22px; display: grid; gap: 8px; }
+ol.howto li { line-height: 1.45; }
+ol.howto li::marker { color: var(--red); font-weight: 700; font-family: var(--font-head); }
+
+/* Installationshinweis */
+.install-icon { width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 10px; box-shadow: var(--shadow); }
+.inline-icon { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--surface-2); vertical-align: -6px; color: #2f6fe0; }
+.inline-icon .icon { width: 17px; height: 17px; }
+
+/* Weitere Einstellungen */
+details.more { border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px; background: var(--surface); }
+details.more summary { cursor: pointer; font-weight: 650; padding: 10px 0; color: var(--muted); }
+details.more[open] summary { margin-bottom: 8px; }
+
+/* Einrichtung */
+.checklist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.checklist li { display: flex; align-items: center; gap: 10px; }
+.checklist li .tick { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); flex: none; }
+.checklist li.done .tick { background: var(--ok); border-color: var(--ok); color: #fff; }
+.checklist li.done .lbl { color: var(--muted); text-decoration: line-through; }
+.checklist li a, .checklist li button { margin-left: auto; }
+
+/* Plätzchen-Tausch */
+.m3 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.m3c { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(1.3rem, 7vw, 2rem); background: var(--surface-2); border-radius: 10px; cursor: pointer; transition: transform .15s; }
+.m3c.sel { background: color-mix(in srgb, var(--gold) 45%, var(--surface)); transform: scale(1.08); }
+.m3c.pop { animation: m3pop .22s ease-in forwards; }
+@keyframes m3pop { to { transform: scale(0); opacity: 0; } }
+
+/* Vier in einer Reihe */
+.c4 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 8px; border-radius: 16px; background: var(--night); }
+.c4col { display: grid; grid-template-rows: repeat(6, 1fr); gap: 4px; padding: 0; border: none; background: transparent; border-radius: 10px; cursor: pointer; }
+.c4.mine .c4col:not(:disabled):hover, .c4.mine .c4col:not(:disabled):active { background: rgba(255, 255, 255, .1); }
+.c4col:disabled { cursor: default; }
+.c4cell { aspect-ratio: 1; border-radius: 50%; background: #0c1630; display: grid; place-items: center; overflow: hidden; }
+.tok { display: grid; place-items: center; width: 86%; height: 86%; border-radius: 50%; font-style: normal; font-size: .95rem; font-weight: 800; }
+.tok.m1 { background: radial-gradient(circle at 35% 30%, #f07a7a, #9E2A2B 60%); box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .35); }
+.tok.m2 { background: radial-gradient(circle at 35% 30%, #fff0b0, #C9A227 60%); color: #7a5f00; box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .25); }
+.tok.small { width: 22px; height: 22px; font-size: .7rem; }
+.tok.drop { animation: c4drop .35s cubic-bezier(.5, 0, .7, 1); }
+@keyframes c4drop { from { transform: translateY(calc(var(--rows) * -110%)); } }
+.tok.win { outline: 3px solid #fff; animation: c4win .8s ease-in-out infinite alternate; }
+@keyframes c4win { to { transform: scale(.8); } }
+
+/* Listen nie breiter als der Bildschirm (lange Vorschautexte werden gekürzt) */
+.list, .answers, .acards, .review, .judge { grid-template-columns: minmax(0, 1fr); }
+.item, .answers .a { min-width: 0; }

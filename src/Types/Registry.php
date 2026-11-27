@@ -9,29 +9,19 @@ use Advent\Http\HttpError;
 final class Registry
 {
     private const TYPES = [
-        Reaction::class, SpeedQuiz::class, EmojiRiddle::class, MentalMath::class, SharedHints::class, KnowEachOther::class,
-        RiddleOfDay::class, PhotoChallenge::class, DoGood::class, Voucher::class, Appreciation::class, Finale::class,
+        Reaction::class, SpeedQuiz::class, EmojiRiddle::class, ZoomImage::class, MentalMath::class, Memory::class, Anagram::class, Estimate::class, Match3::class, ConnectFour::class,
+        SharedHints::class, Pictionary::class, MindSync::class, EscapeRoom::class, CodeLock::class,
+        KnowEachOther::class, ThisOrThat::class, MemoryQuiz::class,
+        RiddleOfDay::class, PhotoChallenge::class, DoGood::class, CountdownTask::class,
+        Voucher::class, Hideout::class, TimeCapsule::class,
+        Appreciation::class, Finale::class,
     ];
 
-    /** Nummer laut Konzept, Typ, Gruppe, Modus, Eingabe. */
-    public const PLANNED = [
-        [3, 'Anagramm-Rennen', 'Duell', 'live', '5 Wörter'],
-        [5, 'Zoom-Bild', 'Duell', 'live', '1 Foto'],
-        [6, 'Memory-Duell', 'Duell', 'live', 'nichts oder 8 Fotos'],
-        [8, 'Schätz-Duell', 'Duell', 'live', '3 Fragen mit Zahl'],
-        [10, 'Montagsmaler', 'Kooperativ', 'live', '3 Begriffe'],
-        [11, 'Gedanken-Sync', 'Kooperativ', 'live', '5 Stichwörter'],
-        [12, 'Mini-Escape-Room', 'Kooperativ', 'live', '3–4 Stufen mit Code'],
-        [13, 'Gemeinsames Codeschloss', 'Kooperativ', 'live', '2 Teilrätsel, Code'],
-        [15, 'Dies oder das', 'Kennen', 'live', '10–15 Paare'],
-        [16, 'Erinnerungs-Quiz', 'Kennen', 'live', '3–5 Fotos mit Frage'],
-        [20, 'Countdown-Aufgabe', 'Tag', 'async', 'Aufgabe, Uhrzeit'],
-        [22, 'Versteck oder Post', 'Überraschung', 'async', 'Hinweistext'],
-        [23, 'Zeitkapsel', 'Überraschung', 'async', 'Nachricht, öffnet am 1.12. nächstes Jahr'],
-    ];
+    /** Typen, die noch kommen: [Nummer laut Konzept, Typ, Gruppe, Modus, Eingabe]. Zurzeit alle umgesetzt. */
+    public const PLANNED = [];
 
-    /** Inhaltsfreie Live-Typen fürs Auto-Befüllen. */
-    public const AUTOFILL = ['reaction', 'math'];
+    /** Inhaltsfreie Live-Duelle fürs Auto-Befüllen und für Bonus-Duelle. */
+    public const AUTOFILL = ['reaction', 'math', 'memory', 'anagram', 'estimate', 'match3', 'connect4'];
 
     /** @var array<string,DoorType>|null */
     private static ?array $all = null;
@@ -69,11 +59,29 @@ final class Registry
     {
         $out = [];
         foreach (self::selectable() as $key => $t) {
-            $out[] = ['key' => $key, 'available' => true, 'deadline' => $t->hasDeadline(), 'fields' => $t->fields(), 'sample' => $t->sample()] + $t->meta();
+            $out[] = ['key' => $key, 'available' => true, 'deadline' => $t->hasDeadline(), 'fields' => $t->fields(), 'sample' => $t->sample(),
+                'practice' => $t->live() && self::practiceable($t)] + $t->meta();
         }
         foreach (self::PLANNED as [$n, $label, $group, $mode, $input]) {
             $out[] = ['key' => 'planned-' . $n, 'available' => false, 'label' => $label, 'group' => $group, 'mode' => $mode, 'input' => $input, 'icon' => 'clock', 'mvp' => false];
         }
         return $out;
+    }
+
+    /** Übungsraum geht, wenn der Beispielinhalt reicht (keine Pflichtfotos). */
+    public static function practiceable(DoorType $t): bool
+    {
+        $required = false;
+        foreach ($t->fields() as $f) {
+            // Listenfelder zählen nur, wenn mindestens ein Eintrag Pflicht ist
+            $subs = $f['kind'] === 'list' ? (($f['min'] ?? 0) > 0 ? $f['fields'] : []) : [$f];
+            foreach ($subs as $sub) {
+                if ($sub['kind'] === 'photo' && !empty($sub['required'])) {
+                    return false;
+                }
+                $required = $required || !empty($sub['required']);
+            }
+        }
+        return !$required || $t->sample() !== [];
     }
 }

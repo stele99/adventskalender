@@ -43,7 +43,8 @@ export async function render(calId, doorId) {
     if (!t.fields.length) form.appendChild(h('p.muted', 'Hier musst du nichts eingeben – die App erzeugt das Spiel selbst.'));
     for (const f of t.fields) form.appendChild(field(f, state.data, calId));
     if (t.deadline) {
-      form.appendChild(h('label.field', h('span', 'Frist am Öffnungstag'),
+      if (t.key === 'countdown' && !view.edit?.deadline && state.deadline === '22:00') state.deadline = '12:00';
+      form.appendChild(h('label.field', h('span', t.key === 'countdown' ? 'Bis wann? (Uhrzeit am Öffnungstag)' : 'Frist am Öffnungstag'),
         h('input', { type: 'time', value: state.deadline, oninput: (e) => { state.deadline = e.target.value; } }),
         h('small', 'Bis dahin erledigt gibt es 2 Punkte.')));
     }
