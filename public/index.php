@@ -35,6 +35,25 @@ if ($path === '/health') {
     return;
 }
 
+// versionierte JS/CSS-Dateien (siehe Advent\Assets) und der Service Worker – nie aus einem alten Cache
+if (str_starts_with($path, '/v/') && ($asset = Advent\Assets::serve($path))) {
+    http_response_code($asset['status']);
+    if ($asset['status'] === 200) {
+        header('Content-Type: ' . $asset['type']);
+        header('Cache-Control: ' . $asset['cache']);
+        header('X-Content-Type-Options: nosniff');
+        readfile($asset['file']);
+    }
+    return;
+}
+if ($path === '/sw.js') {
+    header('Content-Type: text/javascript; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('Service-Worker-Allowed: /');
+    readfile(dirname(__DIR__) . '/assets/sw.js');
+    return;
+}
+
 if ($path === '/cron') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');

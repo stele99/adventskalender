@@ -131,6 +131,9 @@ Vorlage: [docker/env.example](docker/env.example).
   Anfragen mit – dann kommt die Morgen-Nachricht erst, wenn jemand die App öffnet.
   Im Container geht auch `php /app/tools/console.php cron`.
 - **Lebenstest:** `GET /health` → 200 / 503.
+- **Caching:** Cloudflare speichert statische Dateien stundenlang. Deshalb lädt die App JS/CSS unter
+  `/v/<version>/…` (Version aus den Dateien berechnet, `src/Assets.php`); jeder Deploy ist sofort
+  bei allen. Der Service Worker (`assets/sw.js`) kommt über PHP mit `no-store`.
 - **Notfallzugang**, falls Google streikt: `php tools/console.php login-link <email>`.
 - **Google-Client im Testmodus:** nur eingetragene Testnutzer können sich anmelden – die Adresse des
   Partners dort eintragen oder die App veröffentlichen (für `openid email profile` ohne Prüfung).
@@ -148,7 +151,7 @@ Secrets im Repo: `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_SSH_KEY` (gibt die
 ## Aufbau
 
 ```
-public/            index.php (Front-Controller, /health, /cron), app.html, sw.js, manifest,
+public/            index.php (Front-Controller, /health, /cron, /v/…, /sw.js), app.html, manifest,
                    css/app.css, js/ (app, api, ui, push, views/, games/), fonts/, icons.svg
 src/               Config, Db (Schema), Auth (Google OIDC), Calendars, Doors (Sichtbarkeit,
                    Live-Raum), Appreciations, Files, Push, Cron, Schedule, Text (Antwortvergleich)
@@ -159,4 +162,4 @@ tests/             PHPUnit
 
 Ein neuer Türchen-Typ besteht aus drei Teilen: Klasse in `src/Types/` (Felder, `view`, `act`),
 Eintrag in `Registry::TYPES` und eine Spielansicht `public/js/games/<typ>.js` (in `door.js` unter
-`GAMES` eintragen, in `sw.js` unter `SHELL`). Bestehende Türchen bleiben unberührt.
+`GAMES` eintragen). Bestehende Türchen bleiben unberührt.

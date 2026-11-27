@@ -1,13 +1,8 @@
-// Service Worker: App-Hülle offline, Web Push, Klick auf Benachrichtigung.
-const CACHE = 'advent-v8';
-const SHELL = ['/', '/css/app.css', '/icons.svg', '/favicon.svg', '/manifest.webmanifest', '/fonts/fraunces-var.woff2', '/fonts/inter-var.woff2',
-  '/js/app.js', '/js/api.js', '/js/ui.js', '/js/push.js', '/js/install.js',
-  '/js/views/login.js', '/js/views/home.js', '/js/views/create.js', '/js/views/join.js', '/js/views/invite.js', '/js/views/calendar.js',
-  '/js/views/fill.js', '/js/views/editor.js', '/js/views/door.js', '/js/views/appreciation.js', '/js/views/vouchers.js', '/js/views/more.js',
-  '/js/games/common.js', '/js/games/howto.js', '/js/games/reaction.js', '/js/games/math.js', '/js/games/memory.js', '/js/games/match3.js', '/js/games/connect4.js', '/js/games/anagram.js', '/js/games/zoom.js', '/js/games/estimate.js', '/js/games/thisorthat.js',
-  '/js/games/sync.js', '/js/games/draw.js', '/js/games/escape.js', '/js/games/lock.js', '/js/games/hideout.js', '/js/games/capsule.js', '/js/games/quiz.js', '/js/games/hints.js', '/js/games/know.js',
-  '/js/games/riddle.js', '/js/games/proof.js', '/js/games/voucher.js', '/js/games/appreciation.js', '/js/games/finale.js',
-  '/app-icons/icon-192.png'];
+// Service Worker: App offline, Web Push, Klick auf Benachrichtigung.
+// Wird von public/index.php mit „Cache-Control: no-store“ ausgeliefert, damit Updates sofort ankommen.
+// JS/CSS liegen unter /v/<version>/… (siehe src/Assets.php) und werden beim ersten Laden mitgespeichert.
+const CACHE = 'advent-v9';
+const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/fonts/fraunces-var.woff2', '/fonts/inter-var.woff2', '/app-icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   // eine fehlende Datei darf die Installation nicht verhindern – ohne aktiven Worker kein Push
@@ -21,10 +16,15 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/join/') || url.pathname === '/cron' || url.pathname === '/health') return;
-  // Netz zuerst, damit Änderungen sofort ankommen; offline aus dem Cache
+  if (/^\/(api|auth|join|cron|health|sw\.js)/.test(url.pathname)) return;
+  // versionierte Dateien ändern sich nie: erst Cache, dann Netz
+  if (url.pathname.startsWith('/v/')) {
+    e.respondWith(caches.open(CACHE).then(async (c) => (await c.match(e.request)) || fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; })));
+    return;
+  }
+  // alles andere: Netz zuerst, offline aus dem Cache (Seiten fallen auf die App-Hülle zurück)
   e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => {
-    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(url.pathname === '/' || e.request.mode === 'navigate' ? '/' : e.request, copy)); }
     return r;
   }).catch(() => caches.match(e.request).then((r) => r || caches.match('/'))));
 });

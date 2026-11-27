@@ -40,12 +40,15 @@ function append(el, children) {
   }
 }
 
+// Icons liegen neben js/ unter derselben Version (siehe Advent\Assets)
+const ICONS = new URL('../icons.svg', import.meta.url).pathname;
+
 export function icon(name, cls = '') {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'icon ' + cls);
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', '/icons.svg#' + name);
+  use.setAttribute('href', ICONS + '#' + name);
   svg.appendChild(use);
   return svg;
 }

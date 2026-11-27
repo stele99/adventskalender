@@ -54,7 +54,8 @@ final class App
 
     private function shell(): Response
     {
-        return Response::file(dirname(__DIR__, 2) . '/public/app.html', 'text/html; charset=utf-8');
+        $html = str_replace('{{V}}', \Advent\Assets::version(), (string) file_get_contents(dirname(__DIR__, 2) . '/public/app.html'));
+        return new Response(200, $html, ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-cache']);
     }
 
     private function csrfOk(): bool
