@@ -1,0 +1,39 @@
+{
+    "name": "861app/adventskalender",
+    "description": "861-Adventskalender – Türchen für zwei, mit Live-Duellen im Videocall",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4",
+        "ext-curl": "*",
+        "ext-gd": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo_sqlite": "*",
+        "minishlink/web-push": "^9.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Advent\\": "src/"
+        },
+        "files": [
+            "src/bootstrap.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Advent\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "serve": "php -S 0.0.0.0:8080 -t public public/router.php"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
