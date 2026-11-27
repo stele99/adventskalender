@@ -112,6 +112,12 @@ final class App
             $cal = Calendars::join($m[1], $user);
             return Response::json(['id' => (int) $cal['id']]);
         }
+        if ($method === 'GET' && $path === '/admin') {
+            if (!Config::isAdmin($user)) {
+                throw HttpError::forbidden('Nur für Admins.');
+            }
+            return Response::json(\Advent\Admin::overview());
+        }
         if ($method === 'GET' && $path === '/types') {
             return Response::json(['types' => Registry::describe()], 200, ['Cache-Control' => 'private, max-age=300']);
         }
@@ -172,6 +178,7 @@ final class App
             'calendars' => $cals,
             'vapidKey' => Push::publicKey(),
             'push' => Push::hasSubscription((int) $user['id']),
+            'admin' => Config::isAdmin($user),
             'dev' => Config::isDev(),
             'now' => Clock::now(),
         ];

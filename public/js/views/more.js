@@ -95,6 +95,7 @@ export async function render(id) {
       h('li', 'Verpasste Live-Türchen kann man nachholen, aber ohne Punkte. Der Buchstabe zählt trotzdem.'),
       h('li', 'Ist dein Gegenüber nicht da: „Allein spielen“ – der andere spielt später gegen dein Ergebnis.'))));
 
+  if (S.me.admin) el.appendChild(h('a.btn.soft.block', { href: '#/admin', style: { marginBottom: '12px' } }, icon('users'), 'Admin-Überblick'));
   const row = h('div.row.between', h('span.small.muted', 'Angemeldet als ' + S.me.user.email), logout());
   el.appendChild(row);
 

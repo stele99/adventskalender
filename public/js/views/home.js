@@ -17,7 +17,8 @@ export async function render() {
       h('h2', 'Euer Adventskalender'),
       h('p.muted', 'Leg einen Kalender an und lade dein Gegenüber per Link ein. Wenn du eingeladen wurdest: öffne einfach den Link, den du bekommen hast.')),
     h('div.spacer'),
-    h('a.btn.red.block', { href: '#/new' }, icon('plus'), 'Kalender anlegen'));
+    h('a.btn.red.block', { href: '#/new' }, icon('plus'), 'Kalender anlegen'),
+    S.me.admin ? h('a.btn.soft.block', { href: '#/admin', style: { marginTop: '10px' } }, icon('users'), 'Admin-Überblick') : null);
 }
 
 export function logout() {

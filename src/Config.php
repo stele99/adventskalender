@@ -106,6 +106,17 @@ final class Config
         return $file;
     }
 
+    /** Admins per E-Mail (ADMIN_EMAILS, mehrere mit Komma getrennt). */
+    public static function adminEmails(): array
+    {
+        return array_values(array_filter(array_map(fn($e) => strtolower(trim($e)), explode(',', (string) self::get('ADMIN_EMAILS', '')))));
+    }
+
+    public static function isAdmin(?array $user): bool
+    {
+        return $user !== null && in_array(strtolower((string) $user['email']), self::adminEmails(), true);
+    }
+
     /** Für Tests: Werte überschreiben, ohne die Umgebung anzufassen. */
     public static function override(array $values): void
     {

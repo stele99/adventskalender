@@ -467,3 +467,14 @@ details.more[open] summary { margin-bottom: 8px; }
 /* Listen nie breiter als der Bildschirm (lange Vorschautexte werden gekürzt) */
 .list, .answers, .acards, .review, .judge { grid-template-columns: minmax(0, 1fr); }
 .item, .answers .a { min-width: 0; }
+
+/* iOS Safari: Zeit-/Datumsfelder halten sich sonst nicht an die Breite und ragen aus der Karte */
+input[type=time], input[type=datetime-local], input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
+input[type=time]::-webkit-date-and-time-value, input[type=datetime-local]::-webkit-date-and-time-value { text-align: left; }
+.row > input { min-width: 0; }
+
+/* Admin */
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.admin-stats div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+.admin-stats b { display: block; font-family: var(--font-head); font-size: 1.5rem; }
+.admin-member { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; font-size: .9rem; }

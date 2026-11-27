@@ -8,6 +8,7 @@ export const S = { me: null, types: null, cal: null, calId: null };
 const routes = [
   [/^\/?$/, () => import('./views/home.js')],
   [/^\/new$/, () => import('./views/create.js')],
+  [/^\/admin$/, () => import('./views/admin.js')],
   [/^\/join\/([\w-]+)$/, () => import('./views/join.js')],
   [/^\/c\/(\d+)$/, () => import('./views/calendar.js')],
   [/^\/c\/(\d+)\/invite$/, () => import('./views/invite.js')],

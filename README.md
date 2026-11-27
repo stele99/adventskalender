@@ -115,6 +115,7 @@ vertrauten Proxys übernommen (`src/Http/Proxy.php`). Geschrieben wird nur ins D
 | `APP_URL` | optional, sonst Host der Anfrage. Redirect-URI im Google-Client: `<APP_URL>/auth/callback` |
 | `PHP_INI_SCAN_DIR` | `:/app/docker/php` lädt `docker/php/advent.ini` |
 | `CRON_TOKEN` | Webcron `/cron` (Header `X-Cron-Token` oder `?token=`) |
+| `ADMIN_EMAILS` | Admins, mehrere mit Komma: Überblick über alle Kalender, Mitspieler und Fortschritt (nur Zahlen, keine Inhalte) unter „Mehr“ → Admin-Überblick |
 | `APP_SECRET`, `VAPID_*` | optional, sonst erzeugt die App sie selbst (Datei bzw. Datenbank) |
 
 Vorlage: [docker/env.example](docker/env.example).
