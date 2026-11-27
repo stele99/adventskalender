@@ -9,7 +9,7 @@ use Advent\Text;
 
 /**
  * Geteilte Hinweise (kooperativ): Beide sehen das Rätsel. Der Empfänger hat Hinweis A, der Ersteller
- * hält Hinweis B in der Hand und gibt ihn im Call weiter, wenn es klemmt. Gelöst = 2 Punkte für beide.
+ * hält Hinweis B in der Hand und gibt ihn weiter, wenn es klemmt. Gelöst = 2 Punkte für beide.
  */
 final class SharedHints extends DoorType
 {
@@ -19,7 +19,7 @@ final class SharedHints extends DoorType
     {
         return ['label' => 'Geteilte Hinweise', 'group' => 'Kooperativ', 'mode' => 'live', 'icon' => 'puzzle', 'mvp' => true,
             'input' => 'Rätsel, Hinweise A und B, Lösung',
-            'about' => 'Gemeinsam lösen: Dein Gegenüber sieht Hinweis A, du hast Hinweis B und gibst ihn im Call weiter, wenn es nicht weitergeht. Gelöst gibt es für beide 2 Punkte.',
+            'about' => 'Gemeinsam lösen: Dein Gegenüber sieht Hinweis A, du hast Hinweis B und gibst ihn weiter, wenn es nicht weitergeht. Gelöst gibt es für beide 2 Punkte.',
             'ideas' => ['Wo verstecke ich das nächste Geschenk?', 'Welches Restaurant reserviere ich für uns?', 'Ein Bilderrätsel zu einem gemeinsamen Erlebnis']];
     }
 

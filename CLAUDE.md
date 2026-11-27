@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-861-Adventskalender: a mobile PWA for exactly two people who fill advent calendar doors for each other (Dec 1–24), mostly opened together in a video call. Concept (German): `doc/konzept.md`; user-facing docs: `README.md`. UI text, comments and commit messages are German.
+861-Adventskalender: a mobile PWA for exactly two people who fill advent calendar doors for each other (Dec 1–24), mostly opened together, at the same table or in a video call. Concept (German): `doc/konzept.md`; user-facing docs: `README.md`. UI text, comments and commit messages are German.
 
 ## Commands
 

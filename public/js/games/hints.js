@@ -10,7 +10,7 @@ export function create(ctx) {
   function update(view) {
     const g = view.game;
     if (!started(ctx, view) && !g.isHelper && !g.done) {
-      el.replaceChildren(rules('Gemeinsames Rätsel: Du siehst Hinweis A, ' + g.helper + ' hat Hinweis B. Redet im Call! Gelöst gibt es für beide 2 Punkte.'));
+      el.replaceChildren(rules('Gemeinsames Rätsel: Du siehst Hinweis A, ' + g.helper + ' hat Hinweis B. Redet miteinander! Gelöst gibt es für beide 2 Punkte.'));
       return;
     }
     const key = JSON.stringify([g.attempts.length, g.done, started(ctx, view)]);

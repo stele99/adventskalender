@@ -22,7 +22,7 @@ export async function render(calId, doorId) {
       ...GROUPS.flatMap((g) => {
         const list = types.filter((t) => t.group === g);
         if (!list.length) return [];
-        return [h('div.group-title', g + ' · ' + (list[0].mode === 'live' ? 'live im Call' : 'über den Tag')),
+        return [h('div.group-title', g + ' · ' + (list[0].mode === 'live' ? 'live zu zweit' : 'über den Tag')),
           h('div.types', list.map((t) => h('button.type' + (t.key === state.type ? '.selected' : ''), {
             disabled: !t.available,
             onclick: () => { if (state.type !== t.key) state.data = {}; state.type = t.key; showForm(); },
@@ -34,7 +34,7 @@ export async function render(calId, doorId) {
     const t = types.find((x) => x.key === state.type);
     const form = h('form', { onsubmit: (e) => { e.preventDefault(); save(); } });
     form.appendChild(h('div.card.accent',
-      h('div.row', icon(t.icon, 'lg'), h('div.grow', h('b', t.label), h('div.small.muted', t.mode === 'live' ? 'Live – wird gemeinsam im Call geöffnet' : 'Über den Tag, eigene Frist'))),
+      h('div.row', icon(t.icon, 'lg'), h('div.grow', h('b', t.label), h('div.small.muted', t.mode === 'live' ? 'Live – ihr öffnet es gemeinsam, am selben Tisch oder per Videocall' : 'Über den Tag, eigene Frist'))),
       h('p.small', { style: { marginTop: '8px' } }, t.about),
       t.ideas?.length ? h('ul.ideas', t.ideas.map((i) => h('li', i))) : null,
       h('div.btn-row', { style: { marginTop: '10px' } },

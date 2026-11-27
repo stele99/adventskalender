@@ -66,7 +66,7 @@ export function create(ctx) {
     leaderKey = key;
     const head = g.done ? null : started(ctx, view) || view.room?.state === 'running'
       ? h('p.center', h('b', g.player), ' ist bei Frage ', h('b', Math.min(g.index + 1, g.count)), ' von ' + g.count)
-      : rules('Du bist Spielleiter: Du siehst Fragen und Lösungen, ' + g.player + ' antwortet. Lies gern vor oder kommentiere im Call.');
+      : rules('Du bist Spielleiter: Du siehst Fragen und Lösungen, ' + g.player + ' antwortet. Lies gern vor oder kommentiere.');
     el.replaceChildren(head || h('div'), h('div.answers', g.all.map((q, i) => {
       const a = g.answers[i];
       return h('div.a' + (a ? (a.correct ? '.ok' : '.no') : '') + (i === g.index && !g.done ? '.current' : ''),

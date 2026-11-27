@@ -40,7 +40,7 @@ export function showInstallHint() {
       h('li', 'Ab jetzt den Adventskalender über das Icon öffnen.')];
   close = sheet([
     h('div.center', h('img.install-icon', { src: '/app-icons/icon-192.png', alt: '' }), h('h2', 'Als App auf den Home-Bildschirm')),
-    h('p', 'So öffnest du den Adventskalender mit einem Tipp wie eine echte App – im Vollbild, neben dem Videocall.'),
+    h('p', 'So öffnest du den Adventskalender mit einem Tipp wie eine echte App – im Vollbild, ohne Browserleiste.'),
     ios ? h('p.hint', h('b', 'Wichtig fürs iPhone'), 'Benachrichtigungen („Türchen ist offen“, „Katrin ist online“) gibt es auf dem iPhone nur, wenn die App auf dem Home-Bildschirm liegt.') : null,
     deferred
       ? h('button.btn.red.block', { onclick: async () => {

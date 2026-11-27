@@ -18,7 +18,7 @@ export function howto(view, name) {
   const gift = 'Keine Punkte, aber der Buchstabe fürs Lösungswort.';
   const leaderQuiz = (sec, what) => lead
     ? [`Du hast die ${what} vorbereitet und leitest an: Du siehst alles samt Lösungen und live jede Antwort von ${other}.`,
-      'Lies gern vor oder kommentiere im Call – nur nicht vorsagen 😉',
+      'Lies gern vor oder kommentiere – nur nicht vorsagen 😉',
       'Ist eine Antwort knapp richtig, tippe „Zählt doch!“.']
     : [`${other} hat ${what} vorbereitet und leitet an.`, `Für jede hast du ${sec} Sekunden: Antwort eintippen und abschicken.`,
       `Tippfehler und Groß-/Kleinschreibung sind egal; ${other} kann knappe Antworten gelten lassen.`];
@@ -41,17 +41,17 @@ export function howto(view, name) {
       ? { steps: [`Dein Foto startet ganz nah und zoomt in 45 Sekunden heraus, ${other} rät.`, 'Du siehst die Lösung und jeden Rateversuch.', 'Passt eine Antwort fast, tippe „gelten lassen“.'], points: 'Bis 15 s 3 Punkte, bis 30 s 2, danach 1.' }
       : { steps: ['Ein Foto startet ganz nah und zoomt in 45 Sekunden heraus.', 'Rate, was zu sehen ist – so oft du willst.', 'Je früher, desto mehr Punkte.'], points: 'Bis 15 s 3 Punkte, bis 30 s 2, danach 1.' },
     hints: lead
-      ? { steps: [`Ihr löst dein Rätsel gemeinsam: ${other} sieht Hinweis A.`, 'Du siehst Hinweis B und die Lösung.', 'Gib Hinweis B im Call weiter, wenn es klemmt – die Lösung aber nicht 😉'], points: coop }
-      : { steps: ['Ihr löst ein Rätsel gemeinsam.', `Du siehst Hinweis A, ${other} hat Hinweis B – fragt euch im Call aus.`, 'Lösung eintippen, beliebig viele Versuche.'], points: coop },
+      ? { steps: [`Ihr löst dein Rätsel gemeinsam: ${other} sieht Hinweis A.`, 'Du siehst Hinweis B und die Lösung.', 'Gib Hinweis B weiter, wenn es klemmt – die Lösung aber nicht 😉'], points: coop }
+      : { steps: ['Ihr löst ein Rätsel gemeinsam.', `Du siehst Hinweis A, ${other} hat Hinweis B – fragt euch gegenseitig aus.`, 'Lösung eintippen, beliebig viele Versuche.'], points: coop },
     draw: lead
       ? { steps: [`Du siehst den Begriff und zeichnest ihn – ${other} sieht live mit und rät.`, 'Unten: Farbe, Stiftdicke, „Löschen“ für ein leeres Blatt.', 'Je Begriff 90 Sekunden; „Nächster“, wenn es nicht klappt.'], points: 'Ab 2 von 3 erratenen Begriffen je 2 Punkte.' }
       : { steps: [`${other} zeichnet, du siehst live mit.`, 'Tipp deine Vermutung ein, so oft du willst. Die Kästchen zeigen, wie viele Buchstaben es sind.', 'Je Begriff 90 Sekunden.'], points: 'Ab 2 von 3 erratenen Begriffen je 2 Punkte.' },
     sync: { steps: ['Zu jedem Stichwort schreibt ihr beide das erste Wort, das euch einfällt – ohne Absprache!', 'Aufgedeckt wird, sobald beide geschrieben haben.', 'Gleiche Wörter zählen. Knapp daneben dürft ihr mit „Zählt!“ werten, am Ende „Fertig – auswerten“.'], points: 'Ab 2 Treffern je 2 Punkte.' },
     escape: lead
-      ? { steps: [`${other} knackt Stufe für Stufe deine Codes.`, 'Du siehst alle Rätsel, Codes und Tipps.', 'Hilf im Call auf die Sprünge – ohne den Code zu verraten.'], points: 'Alle Stufen geschafft: je 2 Punkte.' }
-      : { steps: ['Mehrere Stufen, jede öffnet sich mit einem Code.', 'Code eintippen; pro Stufe lässt sich ein Tipp aufdecken.', `${other} sieht alles und hilft dir im Call.`], points: 'Alle Stufen geschafft: je 2 Punkte.' },
+      ? { steps: [`${other} knackt Stufe für Stufe deine Codes.`, 'Du siehst alle Rätsel, Codes und Tipps.', 'Hilf auf die Sprünge – ohne den Code zu verraten.'], points: 'Alle Stufen geschafft: je 2 Punkte.' }
+      : { steps: ['Mehrere Stufen, jede öffnet sich mit einem Code.', 'Code eintippen; pro Stufe lässt sich ein Tipp aufdecken.', `${other} sieht alles und hilft dir.`], points: 'Alle Stufen geschafft: je 2 Punkte.' },
     lock: lead
-      ? { steps: [`Ein Zahlenschloss: ${other} sieht Rätsel A.`, 'Du siehst Rätsel B und den Code – lies Rätsel B im Call vor.'], points: coop }
+      ? { steps: [`Ein Zahlenschloss: ${other} sieht Rätsel A.`, 'Du siehst Rätsel B und den Code – lies Rätsel B vor.'], points: coop }
       : { steps: ['Ein Zahlenschloss mit zwei Teilrätseln.', `Rätsel A siehst du, Rätsel B liest ${other} dir vor.`, 'Stell die Räder ein und tippe „Öffnen“ – so oft du willst.'], points: coop },
     know: { steps: [`5 Fragen: Schreib deine eigene Antwort und tippe, was ${other} antwortet.`, `Danach bewertest du die Tipps von ${other} über dich – ehrlich, aber großzügig.`, 'Wer mehr Treffer hat, gewinnt.'], points: duel },
     thisorthat: { steps: [`Zu jedem Paar wählst du für dich – und tippst, was ${other} wählt.`, 'Dann „Abschicken“, die App wertet selbst aus.', 'Wer öfter richtig tippt, gewinnt.'], points: duel },

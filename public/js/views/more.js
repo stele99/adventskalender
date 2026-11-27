@@ -59,7 +59,7 @@ export async function render(id) {
   const live = types.filter((t) => t.available && t.practice);
   el.appendChild(h('div.card',
     h('h3', icon('dumbbell'), ' Übungsraum'),
-    h('p.small.muted', 'Live-Türchen ohne Punkte ausprobieren – ideal für den Test mit zwei Handys im echten Videocall. Beide öffnen den Übungsraum, dann startet der Countdown.'),
+    h('p.small.muted', 'Live-Türchen ohne Punkte ausprobieren – ideal für einen ersten Test mit zwei Handys. Beide öffnen den Übungsraum, dann startet der Countdown.'),
     h('div.types', live.map((t) => h('button.type', { onclick: async () => {
       try { const r = await api.post('/calendars/' + id + '/practice', { type: t.key }); location.hash = '#/d/' + r.id; } catch (e) { errorToast(e); }
     } }, icon(t.icon), h('b', t.label), h('small', ['quiz', 'emoji', 'hints', 'escape', 'lock'].includes(t.key) ? 'du leitest an' : t.key === 'draw' ? 'du zeichnest' : 'beide spielen')))),

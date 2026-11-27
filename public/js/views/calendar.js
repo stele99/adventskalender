@@ -53,7 +53,7 @@ function cards(cal, other) {
       const live = forMe.some((x) => x.mode === 'live');
       out.push(h('a.card.green', { href: '#/d/' + forMe[0].id, style: { display: 'block', textDecoration: 'none' } },
         h('div.row', icon(live ? 'users' : 'gift', 'lg'), h('div.grow', h('b', today === 24 ? 'Heute: das Finale!' : 'Türchen ' + today + ' ist offen'),
-          h('div.small', (live ? 'Live-Türchen: zusammen im Call öffnen.' : forMe[0].label || 'Für dich') + (forMe.length > 1 ? ' Heute sind es ' + forMe.length + '.' : ''))), icon('chevron-right'))));
+          h('div.small', (live ? 'Live-Türchen: gemeinsam öffnen.' : forMe[0].label || 'Für dich') + (forMe.length > 1 ? ' Heute sind es ' + forMe.length + '.' : ''))), icon('chevron-right'))));
     }
   }
   // Nach der Einrichtung: nur noch bei Bedarf an leere Türchen erinnern

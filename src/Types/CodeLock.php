@@ -8,7 +8,7 @@ use Advent\Text;
 
 /**
  * Gemeinsames Codeschloss (kooperativ): Der Code besteht aus zwei Hälften. Teilrätsel A sieht der
- * Empfänger, Teilrätsel B liest der Ersteller im Call vor. Geknackt = 2 Punkte für beide.
+ * Empfänger, Teilrätsel B liest der Ersteller vor. Geknackt = 2 Punkte für beide.
  */
 final class CodeLock extends DoorType
 {
@@ -18,7 +18,7 @@ final class CodeLock extends DoorType
     {
         return ['label' => 'Gemeinsames Codeschloss', 'group' => 'Kooperativ', 'mode' => 'live', 'icon' => 'lock', 'mvp' => true,
             'input' => '2 Teilrätsel, Code',
-            'about' => 'Ein Zahlenschloss mit zwei Teilrätseln: Rätsel A sieht dein Gegenüber, Rätsel B liest du im Call vor. Zusammen ergibt sich der Code.',
+            'about' => 'Ein Zahlenschloss mit zwei Teilrätseln: Rätsel A sieht dein Gegenüber, Rätsel B liest du vor. Zusammen ergibt sich der Code.',
             'ideas' => ['Erste Hälfte: Hausnummer deiner Eltern', 'Zweite Hälfte: Jahr, in dem wir uns kennengelernt haben (die letzten zwei Ziffern)']];
     }
 

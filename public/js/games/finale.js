@@ -16,7 +16,7 @@ export function create(ctx) {
     const lights = h('div.lights', Array.from({ length: 14 }, () => h('i')));
     const word = h('div.word.big', g.letters.map((l) => h('span' + (l.letter ? '.got' : '') + (g.finished && l.letter ? '.new' : ''), l.letter || '')));
     if (!started(ctx, view) && !g.finished) {
-      el.replaceChildren(lights, h('h2.center', 'Das Finale'), g.hasWord ? word : null, h('div.card.accent', h('p', 'Gleich: das Lösungswort, die Gesamtwertung und der Rückblick auf alle Türchen. Am schönsten zusammen im Call.')));
+      el.replaceChildren(lights, h('h2.center', 'Das Finale'), g.hasWord ? word : null, h('div.card.accent', h('p', 'Gleich: das Lösungswort, die Gesamtwertung und der Rückblick auf alle Türchen. Am schönsten gemeinsam.')));
       return;
     }
     if (!g.finished) {

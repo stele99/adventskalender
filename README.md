@@ -1,7 +1,7 @@
 # 861-Adventskalender
 
 Mobile Web-App (PWA) für genau zwei Personen, die sich vom 1. bis 24. Dezember gegenseitig Türchen
-befüllen: Rätsel, Live-Duelle im Videocall, Aufgaben über den Tag, Gutscheine – und am 24.12. das
+befüllen: Rätsel, Live-Duelle (am selben Tisch oder per Videocall), Aufgaben über den Tag, Gutscheine – und am 24.12. das
 Finale mit Lösungswort und Rückblick. Konzept: [doc/konzept.md](doc/konzept.md).
 
 PHP 8.4, SQLite, Vanilla JS (ES-Module, kein Build). Login nur über Google.
@@ -62,7 +62,7 @@ Tests: `vendor/bin/phpunit` (In-Memory-SQLite, `Clock::set()` für die Zeit).
   Türchen, Installieren und Benachrichtigungen.
 - **Auto-Befüllen**: leere Türchen bekommen am Vorabend um 22:00 ein inhaltsfreies Duell.
 - **Übungsraum** (Tab „Mehr“): Live-Typen jederzeit ohne Punkte ausprobieren – für den Test mit
-  zwei Handys im echten Videocall vor dem 1.12.
+  zwei Handys vor dem 1.12.
 - **Push** (Web Push, VAPID): „Türchen 7 ist offen“ zur eigenen Uhrzeit, Erinnerung ans Befüllen
   (2 Tage vorher und am Vorabend um 18 Uhr), Erinnerung an die 3 Dinge, Nachweis eingereicht /
   bestätigt, „Steffen wartet bei Türchen 7“ und „Steffen ist gerade online“ (`src/Online.php`: nur
@@ -82,7 +82,7 @@ Tests: `vendor/bin/phpunit` (In-Memory-SQLite, `Clock::set()` für die Zeit).
   deshalb Spielleiter (sieht Fragen, Lösungen und jede Antwort live), der Empfänger spielt. Punkte
   für den Empfänger: ab 80 % richtig 3, ab 50 % 2, sonst 1.
 - **Geteilte Hinweise**: Der Empfänger löst mit Hinweis A, der Ersteller hält Hinweis B und gibt ihn
-  im Call weiter.
+  weiter.
 - **Gutschein**: Auspacken gibt den Buchstaben, aber keine Punkte.
 - **Memory-Duell und Anagramm-Rennen** laufen ohne Eingabe (Symbole bzw. eingebaute Wortliste);
   eigene Fotos bzw. eigene Wörter gibt es noch nicht.

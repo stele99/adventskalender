@@ -1,5 +1,5 @@
 // Service Worker: App-Hülle offline, Web Push, Klick auf Benachrichtigung.
-const CACHE = 'advent-v7';
+const CACHE = 'advent-v8';
 const SHELL = ['/', '/css/app.css', '/icons.svg', '/favicon.svg', '/manifest.webmanifest', '/fonts/fraunces-var.woff2', '/fonts/inter-var.woff2',
   '/js/app.js', '/js/api.js', '/js/ui.js', '/js/push.js', '/js/install.js',
   '/js/views/login.js', '/js/views/home.js', '/js/views/create.js', '/js/views/join.js', '/js/views/invite.js', '/js/views/calendar.js',

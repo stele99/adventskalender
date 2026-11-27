@@ -5,7 +5,7 @@ export function render({ next = '/' } = {}) {
   const nextPath = next.startsWith('/#') ? next : '/';
   const box = h('div',
     h('div.hero', bigDoor(24, false), h('h1', 'Adventskalender'),
-      h('p.muted', 'Für zwei: jeden Morgen ein Türchen, Rätsel und Live-Duelle beim Frühstück im Videocall – bis zum Finale am 24.12.')),
+      h('p.muted', 'Für zwei: jeden Morgen ein Türchen mit Rätseln, Live-Duellen und kleinen Gesten – am selben Tisch oder aus der Ferne. Bis zum Finale am 24.12.')),
     h('div.card',
       S.me.google
         ? h('a.btn.google.block', { href: '/auth/google?next=' + encodeURIComponent(nextPath) }, googleLogo(), 'Mit Google anmelden')

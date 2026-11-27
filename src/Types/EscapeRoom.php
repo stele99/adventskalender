@@ -9,7 +9,7 @@ use Advent\Text;
 
 /**
  * Mini-Escape-Room (kooperativ): 3–4 Stufen, jede mit Rätsel und Code. Der Empfänger knackt sie
- * nacheinander, der Ersteller hilft im Call (sieht Lösungen und Tipps). Alle Stufen = 2 Punkte für beide.
+ * nacheinander, der Ersteller hilft (sieht Lösungen und Tipps). Alle Stufen = 2 Punkte für beide.
  */
 final class EscapeRoom extends DoorType
 {
@@ -19,7 +19,7 @@ final class EscapeRoom extends DoorType
     {
         return ['label' => 'Mini-Escape-Room', 'group' => 'Kooperativ', 'mode' => 'live', 'icon' => 'lock-open', 'mvp' => true,
             'input' => '3–4 Stufen mit Code',
-            'about' => 'Mehrere Stufen, jede öffnet sich mit einem Code. Dein Gegenüber rätselt, du hilfst im Call. Wer alle Stufen schafft, bekommt mit dir je 2 Punkte.',
+            'about' => 'Mehrere Stufen, jede öffnet sich mit einem Code. Dein Gegenüber rätselt, du hilfst. Wer alle Stufen schafft, bekommt mit dir je 2 Punkte.',
             'ideas' => ['Der Code steckt in einem Foto aus deiner Wohnung', 'Zahlen aus einem gemeinsamen Datum', 'Anfangsbuchstaben eines Liedes']];
     }
 

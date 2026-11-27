@@ -13,7 +13,7 @@ export function create(ctx) {
     if (key === lastKey) return;
     lastKey = key;
     if (!go && !g.done && !g.isHelper) {
-      el.replaceChildren(rules(`${g.count} Stufen, jede öffnet sich mit einem Code. ${g.helper} hilft dir im Call. Schafft ihr alle, gibt es für beide 2 Punkte.`));
+      el.replaceChildren(rules(`${g.count} Stufen, jede öffnet sich mit einem Code. ${g.helper} hilft dir dabei. Schafft ihr alle, gibt es für beide 2 Punkte.`));
       return;
     }
     const bits = [h('div.progress', { style: { margin: '4px 0 12px' } }, h('i', { style: { width: (100 * Math.min(g.stage, g.count) / g.count) + '%' } }))];
