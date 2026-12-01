@@ -130,7 +130,7 @@ function tile(cal, d) {
     'aria-label': 'Türchen ' + d.day + (d.open ? ', offen' : ', öffnet ' + fmt.day(d.opensAt)),
     onclick: () => openDay(cal, d),
   });
-  t.innerHTML = doorSvg(d.day, w, hh);
+  t.innerHTML = doorSvg(d.day, w, hh, { open: d.open });
   t.appendChild(h('span.num', String(d.day)));
   t.appendChild(flags);
   if (done) t.appendChild(h('span.stamp', icon('check')));

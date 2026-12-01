@@ -162,10 +162,13 @@ export function doorSvg(day, w = 100, h = 100, { open = false } = {}) {
   const deco = motif(m, w * 0.22, h * 0.24, s, c3) + motif(m2, w * 0.8, h * 0.8, s * .8, '#fffaf0');
   const knob = `<circle cx="${w - inset * 2.1}" cy="${h / 2 + s}" r="${inset * .45}" fill="${c3}"/>`;
   const dots = Array.from({ length: 6 }, (_, i) => `<circle cx="${((day * 37 + i * 53) % 90 + 5) * w / 100}" cy="${((day * 23 + i * 31) % 90 + 5) * h / 100}" r="${Math.min(w, h) * 0.012}" fill="#fff" opacity=".35"/>`).join('');
-  const inside = open ? `<rect width="${w}" height="${h}" fill="#2b1d12"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) * .3}" fill="${c3}" opacity=".35"/>` : '';
+  // offen: dunkles Inneres mit warmem Licht, die Tür ist nach links aufgeklappt (schmal und schattiert)
+  const inside = open ? `<rect width="${w}" height="${h}" rx="${r}" fill="#2b1d12"/><circle cx="${w * .6}" cy="${h / 2}" r="${Math.min(w, h) * .34}" fill="${c3}" opacity=".3"/><circle cx="${w * .6}" cy="${h / 2}" r="${Math.min(w, h) * .18}" fill="#e0bd4a" opacity=".35"/>` : '';
+  const leaf = open ? ` transform="scale(.22 1)"` : '';
+  const shade = open ? `<rect width="${w}" height="${h}" rx="${r}" fill="#000" opacity=".28"/>` : '';
   return `<svg class="door" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs><linearGradient id="g${day}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
-    ${inside}<g class="leaf"><rect width="${w}" height="${h}" rx="${r}" fill="url(#g${day})"/>${dots}${frame}${deco}${knob}</g></svg>`;
+    ${inside}<g class="leaf"${leaf}><rect width="${w}" height="${h}" rx="${r}" fill="url(#g${day})"/>${dots}${frame}${deco}${knob}${shade}</g></svg>`;
 }
 
 /** Großes Türchen für die Türchen-Ansicht (klappt auf, wenn offen). */

@@ -207,7 +207,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shado
 .tile.done .stamp { position: absolute; right: 6%; bottom: 7%; width: 42%; max-width: 54px; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--gold); color: var(--gold);
   display: grid; place-items: center; transform: rotate(-14deg); background: rgba(255, 250, 235, .9); }
 .tile.done .stamp .icon { width: 60%; height: 60%; stroke-width: 3; }
-.tile.opened .num { opacity: .5; }
+.tile.open .num { left: 22%; }
+.tile.opened .num { opacity: .85; }
 .tile.deco { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .tile.today { animation: none; box-shadow: 0 0 0 3px var(--gold); } }
 
